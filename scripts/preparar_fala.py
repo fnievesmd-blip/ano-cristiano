@@ -21,9 +21,15 @@ ANTIGAS = {'á': 'a', 'ó': 'o', 'é': 'e', 'ú': 'u', 'fué': 'fue', 'dió': 'd
            'vírgen': 'virgen', 'hácia': 'hacia', 'órden': 'orden', 'oidnos': 'oídnos'}
 # palavras certas na época que o dicionário moderno confunde; deixar como estão
 MANTER = {'zelo', 'esta', 'mas', 'aun', 'solo', 'si', 'mi', 'tu', 'el', 'se', 'de', 'que', 'como',
-          'cual', 'quien', 'donde', 'cuando', 'porque', 'luego', 'santa', 'santo', 'lisonjeo'}
+          'cual', 'quien', 'donde', 'cuando', 'porque', 'luego', 'santa', 'santo', 'lisonjeo',
+          'fuisteis', 'formasteis', 'padecisteis', 'publica', 'janico', 'omnibus'}
 FORCAR = {'lucia': 'Lucía', 'jesus': 'Jesús', 'oton': 'Otón', 'si mismo': 'sí mismo',
-          'si misma': 'sí misma', 'porqué': 'por qué', 'mia': 'mía', 'mio': 'mío'}
+          'si misma': 'sí misma', 'porqué': 'por qué', 'mia': 'mía', 'mio': 'mío',
+          'asi': 'así', 'angeles': 'ángeles', 'aqui': 'aquí', 'alli': 'allí', 'quiza': 'quizá',
+          'sera': 'será', 'hara': 'hará', 'oid': 'oíd', 'pio': 'Pío', 'elias': 'Elías',
+          'milan': 'Milán', 'pavia': 'Pavía', 'vivificame': 'vivifícame', 'convertis': 'convertís',
+          'severisimo': 'severísimo', 'suspiraria': 'suspiraría', 'desvanecera': 'desvanecerá',
+          'servis': 'servís', 'vivis': 'vivís'}
 
 VOG = {'a': 'á', 'e': 'é', 'i': 'í', 'o': 'ó', 'u': 'ú'}
 mudancas = {}
@@ -61,7 +67,9 @@ NUM = {1: 'uno', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'si
 ORD = ['Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto']
 
 LATIM = re.compile(r'\b(et|est|enim|qui|quæ|quod|ut|sed|autem|nos|vos|Dominus|Domine|Deus|'
-                   r'tuo|tua|nostrum|illo|tempore|ergo|sunt|ad|cum|Fratres|tibi|quid|neque|Peccavi|custos)\b')
+                   r'tuo|tua|nostrum|illo|tempore|ergo|sunt|ad|cum|Fratres|tibi|quid|neque|Peccavi|custos|'
+                   r'Domini|Domino|mihi|illis|jam|sive|sumus|mea|Etiam|ipso|sperabo|Monstra|matrem|esse|'
+                   r'an|propter|sicut|Sed|separabit)\b')
 
 def eh_latim(p):
     ws = re.findall(r'\w+', p)
@@ -82,7 +90,7 @@ def preparar(texto):
         if eh_latim(p):
             continue
         # remissões e referências
-        p = re.sub(r',? y el mismo que el d[ií]a \w+, p[áa]g\. ?\d+\.?', '.', p)
+        p = re.sub(r',? y (?:el mismo|la misma) que el d[ií]a \w+, p[áa]g\. ?\d+\.?', '.', p)
         p = re.sub(r'\b(?:del )?cap\. (\d+) y (\d+)', lambda m: f'de los capítulos {NUM.get(int(m[1]), m[1])} y {NUM.get(int(m[2]), m[2])}', p)
         p = re.sub(r'\bdel cap\. (\d+)', lambda m: f'del capítulo {NUM.get(int(m[1]), m[1])}', p)
         p = re.sub(r'\bcap\. (\d+)', lambda m: f'capítulo {NUM.get(int(m[1]), m[1])}', p)
@@ -90,7 +98,7 @@ def preparar(texto):
         p = re.sub(r'\b([A-ZÁÉÍÓÚ][a-záéíóúñ]+) (I{1,3}|IV|V|VI{0,3}|IX|X)\b', lambda m: f'{m[1]} {ROMANOS[m[2]]}', p)
         p = re.sub(r'^(\d)\. ', lambda m: ORD[int(m[1]) - 1] + '. ', p)
         # reconstituições: palavra fica; lacuna vira fim de frase
-        p = re.sub(r'\s*para ⟦…⟧', '.', p).replace('⟦', '').replace('⟧', '')
+        p = re.sub(r'\s*(?:para |de )?⟦…⟧\.?', '.', p).replace('⟦', '').replace('⟧', '')
         p = re.sub(r'\bsi (mism[oa]s?)\b', r'sí \1', p)
         p = re.sub(r'[A-Za-zÁÉÍÓÚáéíóúÑñü]+', lambda m: acentuar(m[0]), p)
         p = p.replace('«', '"').replace('»', '"').replace('etc.', 'etcétera.')
