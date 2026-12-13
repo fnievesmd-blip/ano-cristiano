@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisão — Año Cristiano</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#fbf8f1;--ink:#2b2118;--red:#7a1e1e;--line:#e4dccb;--mark:#ffe49a;--ok:#2f7a3a}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line);background:#f3ecdc;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:1.05rem;font-weight:normal;margin:0 auto 0 0;color:var(--red)}
+button,select{font:inherit;font-size:.9rem;border:1px solid #cbbf9f;background:#fff;border-radius:6px;padding:.35rem .7rem;cursor:pointer}
+button.pri{background:var(--red);color:#fff;border-color:var(--red)}button:disabled{opacity:.45;cursor:default}
+#lista{max-width:760px;margin:1rem auto;padding:0 1rem}#lista a{display:flex;justify-content:space-between;padding:.7rem .4rem;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+#lista a:hover{background:#f3ecdc}.tag{font-size:.8rem;padding:.1rem .45rem;border-radius:10px;background:#eee}.tag.ok{background:#dcefdc;color:var(--ok)}.tag.pend{background:#fde7c6}
+#dia{display:none;height:calc(100vh - 52px)}
+#pag{position:relative;overflow:auto;background:#ddd;border-right:1px solid var(--line)}
+#pagbar{position:sticky;top:0;display:flex;gap:.4rem;align-items:center;padding:.4rem;background:#eee8d8;z-index:2;font-size:.85rem}
+#cv{display:block;margin:0 auto;max-width:none}
+#txt{overflow:auto;padding:0 1rem 4rem}
+#pend{background:#fff4dc;border:1px solid #f1d9a6;border-radius:8px;padding:.5rem .8rem;margin:.8rem 0;font-size:.9rem}#pend:empty{display:none}
+.p{position:relative;padding:.45rem .5rem .45rem 2rem;margin:.2rem 0;border-radius:6px;line-height:1.55;font-size:1.02rem}
+.p:hover{background:#f3ecdc}.p.h{font-weight:bold;color:var(--red)}.p.sujo{background:#fff6d6;outline:1px dashed #d9b44a}
+.p .play{position:absolute;left:.2rem;top:.45rem;border:0;background:none;padding:0 .2rem;color:#9a8a6a;font-size:.85rem}
+.p [contenteditable]{outline:none}mark{background:var(--mark);border-radius:3px}
+#barra{position:sticky;bottom:0;display:flex;gap:.5rem;padding:.6rem 0;background:linear-gradient(transparent,var(--bg) 30%)}
+#status{font-size:.85rem;color:#6b5f4a;align-self:center}
+audio{width:100%;margin:.6rem 0}
+dialog{max-width:560px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:.95rem;line-height:1.5}
+input[type=password]{width:100%;font:inherit;padding:.4rem;margin:.4rem 0}
+@media (min-width:900px){#dia.on{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:899px){#dia.on{display:flex;flex-direction:column}#pag{height:42vh;flex:none;border-right:0;border-bottom:2px solid var(--line)}#txt{flex:1}}
+</style></head>
+<body>
+<header><h1 id="titulo">Revisão — Año Cristiano</h1>
+<button id="voltar" hidden>← Dias</button><button id="chave">🔑 Acesso</button></header>
+
+<div id="lista">Carregando…</div>
+
+<div id="dia">
+ <div id="pag"><div id="pagbar"><button id="pprev">◀</button><span id="pnum"></span><button id="pnext">▶</button>
+  <button id="zmenos">−</button><button id="zmais">+</button></div><canvas id="cv"></canvas><p id="semPdf" hidden style="padding:1rem">Sem o PDF deste mês no repositório.</p></div>
+ <div id="txt"><audio id="aud" controls preload="none" hidden></audio><div id="pend"></div><div id="paras"></div>
+  <div id="barra"><button class="pri" id="salvar" disabled>Salvar correções</button><button id="revisado">✓ Marcar dia como revisado</button><span id="status"></span></div></div>
+</div>
+
+<dialog id="dlg"><h3 style="margin-top:0;color:var(--red)">Acesso para salvar</h3>
+<p>Para salvar as correções direto no GitHub, crie uma vez uma chave de acesso só para este repositório:</p>
+<ol><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">github.com/settings/personal-access-tokens/new</a>.</li>
+<li>Nome: <i>revisao</i>. Expiration: o maior prazo que aparecer.</li>
+<li><b>Repository access</b> → <i>Only select repositories</i> → <code>ano-cristiano</code>.</li>
+<li><b>Permissions</b> → <i>Contents</i> → <b>Read and write</b>.</li>
+<li><i>Generate token</i>, copie e cole aqui:</li></ol>
+<input type="password" id="tok" placeholder="github_pat_…" autocomplete="off">
+<p style="font-size:.85rem;color:#6b5f4a">A chave fica guardada só neste navegador.</p>
+<button class="pri" id="tokok">Guardar</button> <button id="tokx">Fechar</button> <button id="tokdel">Apagar chave</button></dialog>
+
+<script>
+const DONO='fnievesmd-blip', REPO='ano-cristiano', API=`https://api.github.com/repos/${DONO}/${REPO}/contents/`;
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESPT=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let token=ls.get('gh_token');
+const dec=b=>decodeURIComponent(escape(atob(b.replace(/\n/g,''))));
+const enc=s=>btoa(unescape(encodeURIComponent(s)));
+async function api(path,opt={}){const h={'Accept':'application/vnd.github+json'};if(token)h.Authorization='Bearer '+token;
+ const r=await fetch(API+path+(opt.method?'':'?ref=main&t='+Date.now()),{...opt,headers:{...h,...(opt.headers||{})}});
+ if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));return r.json();}
+async function ler(path){const j=await api(encodeURI(path));return {txt:dec(j.content),sha:j.sha};}
+async function gravar(path,txt,sha,msg){return api(encodeURI(path),{method:'PUT',body:JSON.stringify({message:msg,content:enc(txt),sha,branch:'main'})});}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// o que merece olhar: reconstituições, lixo de OCR, letras e números misturados, palavras estranhas
+const SUSP=/⟦[^⟧]*⟧|\b(?:Je|eon|cran|delos|dela|nose|Hegó|Hegar|queJaron|Jos)\b|(?<=[a-záéíóú] )\d(?= [a-záéíóú])|[£|«_~^{}\[\]§¢¥®©@#*\\<>]|\b\w*\d+[a-záéíóúñ]+\w*\b|\b[a-záéíóúñ]+\d+\w*\b|\b[a-záéíóúñ]*[A-ZÁÉÍÓÚ]{2,}[a-záéíóúñ]+\b|\b[a-záéíóúñ]{19,}\b|\b(?![aeouy]\b)[b-df-hj-np-tv-xz]\b|\b\w*([a-z])\1\1\w*\b|\s[,.;:](?=\w)/g;
+function marcar(t){let out='',i=0;
+ const re=new RegExp(SUSP.source,'g');let m;while((m=re.exec(t))){out+=esc(t.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>';i=m.index+m[0].length;if(!m[0].length)re.lastIndex++;}
+ return out+esc(t.slice(i));}
+function nsusp(t){return (t.match(new RegExp(SUSP.source,'g'))||[]).length}
+
+let revisados={},revSha=null,eps=[],revisoes='';
+async function inicio(){
+ $('lista').textContent='Carregando…';
+ try{
+  const [ls_,rv,ep,rm]=await Promise.all([api('textos'),ler('revisados.json').catch(()=>({txt:'{}',sha:null})),
+   fetch('episodios.json?'+Date.now()).then(r=>r.json()).catch(()=>[]),ler('revisoes.md').catch(()=>({txt:''}))]);
+  revisados=JSON.parse(rv.txt);revSha=rv.sha;eps=ep;revisoes=rm.txt;
+  const dias=ls_.filter(f=>/^\d\d-\d\d\.txt$/.test(f.name)).map(f=>f.name.slice(0,5));
+  const pub=new Set(eps.map(e=>e.data.slice(5)));
+  dias.sort((a,b)=>(pub.has(b)-pub.has(a))||a.localeCompare(b));
+  const feitos=dias.filter(d=>revisados[d]).length;
+  $('lista').innerHTML=`<p>${feitos} de ${dias.length} dias revisados. Comece pelos que já foram ao ar.</p>`+dias.map(d=>{
+   const [m,dd]=d.split('-');const pen=pendencias(d).length;
+   return `<a href="#${d}"><span>${+dd} ${MESPT[m-1]}${pub.has(d)?' · 🎧':''}</span><span>${revisados[d]?'<span class="tag ok">revisado</span>':pen?`<span class="tag pend">${pen} pendência${pen>1?'s':''}</span>`:'<span class="tag">a revisar</span>'}</span></a>`}).join('');
+ }catch(e){$('lista').textContent='Erro ao carregar: '+e.message+(token?'':' (sem chave de acesso o GitHub limita a 60 leituras por hora)');}
+}
+function pendencias(d){const [m,dd]=d.split('-');const pats=[d,`${+dd}/${+m}`,`${dd}/${m}`];
+ return revisoes.split('\n').filter(l=>/^\s*[-*]/.test(l)&&pats.some(p=>l.includes(p)));}
+
+// ---------- tela do dia ----------
+let atual=null,paras=[],sha=null,pdf=null,pg=1,pgIni=1,pgFim=1,zoom=1,cues=[];
+async function abrir(d){
+ atual=d;const [m,dd]=d.split('-');$('lista').style.display='none';$('dia').classList.add('on');$('voltar').hidden=false;
+ $('titulo').textContent=`${+dd} de ${MES[m-1]}`;$('status').textContent='';$('salvar').disabled=true;
+ $('paras').innerHTML='Carregando…';$('pend').innerHTML=pendencias(d).map(l=>'• '+esc(l.replace(/^\s*[-*]\s*/,''))).join('<br>');
+ $('revisado').textContent=revisados[d]?'✓ Revisado (desmarcar)':'✓ Marcar dia como revisado';
+ const f=await ler(`textos/${d}.txt`);sha=f.sha;paras=f.txt.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+ $('paras').innerHTML=paras.map((p,i)=>{const h=p.startsWith('# ');return `<div class="p${h?' h':''}" data-i="${i}"><button class="play" title="Ouvir daqui">▶</button><div contenteditable="true" spellcheck="true" lang="es">${marcar(h?p.slice(2):p)}</div></div>`}).join('');
+ $('paras').querySelectorAll('[contenteditable]').forEach(el=>el.addEventListener('input',()=>{el.parentNode.classList.add('sujo');$('salvar').disabled=false;$('status').textContent='alterações não salvas';}));
+ $('paras').querySelectorAll('.play').forEach(b=>b.onclick=()=>tocar(+b.parentNode.dataset.i));
+ // áudio do episódio, se já saiu
+ const ep=eps.filter(e=>e.data.slice(5)===d).pop();cues=[];
+ if(ep){$('aud').hidden=false;$('aud').src=ep.url;fetch(`transcricoes/${ep.data}.vtt?${Date.now()}`).then(r=>r.ok?r.text():'').then(v=>{
+  cues=[...v.matchAll(/(\d\d):(\d\d):(\d\d\.\d+) -->[^\n]*\n([^\n]+)/g)].map(x=>[+x[1]*3600+ +x[2]*60+ +x[3],norm(x[4])]);});}
+ else{$('aud').hidden=true;$('aud').removeAttribute('src');}
+ // página do livro
+ pdf=null;$('cv').hidden=false;$('semPdf').hidden=true;
+ try{const mapa=await fetch(`fontes/${m}/paginas.json?${Date.now()}`).then(r=>r.json());[pgIni,pgFim]=mapa[String(+dd)];
+  const nome=`${m}-${MES[m-1]}.pdf`;pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdf=await pdfjsLib.getDocument({url:`pdfs/${nome}`,rangeChunkSize:262144}).promise;pg=pgIni;desenhar();
+ }catch(e){$('cv').hidden=true;$('semPdf').hidden=false;$('pnum').textContent='';}
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-zñ0-9 ]/g,'').replace(/\s+/g,' ').trim();
+function tocar(i){const a=$('aud');if(a.hidden||!cues.length){$('status').textContent='Este dia ainda não tem áudio.';return;}
+ const alvo=norm(paras[i].replace(/^# /,'')).slice(0,30);const c=cues.find(c=>c[1].startsWith(alvo.slice(0,20))||alvo.startsWith(c[1].slice(0,20)));
+ if(c){a.currentTime=c[0];a.play();}else $('status').textContent='Não achei esse trecho no áudio.';}
+async function desenhar(){if(!pdf)return;const p=await pdf.getPage(pg);const box=$('pag').clientWidth-16;
+ const v1=p.getViewport({scale:1});const sc=box/v1.width*zoom*(window.devicePixelRatio||1);const v=p.getViewport({scale:sc});
+ const cv=$('cv');cv.width=v.width;cv.height=v.height;cv.style.width=(v.width/(window.devicePixelRatio||1))+'px';
+ await p.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;
+ $('pnum').textContent=`pág. ${pg} (${pg-pgIni+1}/${pgFim-pgIni+1})`;}
+$('pprev').onclick=()=>{if(pdf&&pg>1){pg--;desenhar();$('pag').scrollTop=0}};
+$('pnext').onclick=()=>{if(pdf&&pg<pdf.numPages){pg++;desenhar();$('pag').scrollTop=0}};
+$('zmais').onclick=()=>{zoom=Math.min(3,zoom*1.25);desenhar()};$('zmenos').onclick=()=>{zoom=Math.max(.5,zoom/1.25);desenhar()};
+addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(desenhar,200)});
+
+$('salvar').onclick=async()=>{if(!token){$('dlg').showModal();return;}
+ const novos=[...$('paras').children].map((el,i)=>{const t=el.querySelector('[contenteditable]').innerText.replace(/\s*\n\s*/g,' ').trim();return paras[i].startsWith('# ')?'# '+t:t;}).filter(Boolean);
+ $('salvar').disabled=true;$('status').textContent='Salvando…';
+ try{const r=await gravar(`textos/${atual}.txt`,novos.join('\n\n')+'\n',sha,`Revisão de ${atual} (tela de revisão)`);sha=r.content.sha;paras=novos;
+  $('paras').querySelectorAll('.sujo').forEach(e=>e.classList.remove('sujo'));
+  $('status').textContent=eps.some(e=>e.data.slice(5)===atual)?'Salvo. O áudio deste dia será refeito em ~10 min.':'Salvo.';}
+ catch(e){$('salvar').disabled=false;$('status').textContent='Erro ao salvar: '+e.message;}};
+$('revisado').onclick=async()=>{if(!token){$('dlg').showModal();return;}
+ try{const r=await ler('revisados.json').catch(()=>({txt:'{}',sha:null}));const o=JSON.parse(r.txt);
+  if(o[atual])delete o[atual];else o[atual]=new Date().toISOString().slice(0,10);
+  await gravar('revisados.json',JSON.stringify(o,null,1)+'\n',r.sha||undefined,`${o[atual]?'Revisado':'Desmarcado'}: ${atual}`);revisados=o;
+  $('revisado').textContent=o[atual]?'✓ Revisado (desmarcar)':'✓ Marcar dia como revisado';$('status').textContent=o[atual]?'Dia marcado como revisado.':'Marcação removida.';}
+ catch(e){$('status').textContent='Erro: '+e.message;}};
+
+$('chave').onclick=()=>{$('tok').value='';$('dlg').showModal()};$('tokx').onclick=()=>$('dlg').close();
+$('tokok').onclick=()=>{const v=$('tok').value.trim();if(v){token=v;ls.set('gh_token',v);}$('dlg').close();inicio();};
+$('tokdel').onclick=()=>{token=null;ls.set('gh_token',null);$('dlg').close();};
+$('voltar').onclick=()=>{location.hash=''};
+function rota(){const d=location.hash.slice(1);if(/^\d\d-\d\d$/.test(d))abrir(d);else{$('dia').classList.remove('on');$('lista').style.display='';$('voltar').hidden=true;$('titulo').textContent='Revisão — Año Cristiano';inicio();}}
+addEventListener('hashchange',()=>{if(!$('salvar').disabled&&!confirm('Há correções não salvas. Sair mesmo assim?')){return}rota()});
+rota();
+</script></body></html>

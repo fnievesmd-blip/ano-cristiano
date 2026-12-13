@@ -4,7 +4,7 @@ fontes/MM/DD.txt, com títulos marcados com '# ' e parágrafos separados por lin
 Uso:  python scripts/montar_mes.py 01-enero
 Só reorganiza: não corrige erros de OCR (isso é feito dia a dia, ver CLAUDE.md).
 """
-import difflib, glob, os, re, sys
+import difflib, glob, json, os, re, sys
 
 NUMS = {'PRIMERO': 1, 'UNO': 1, 'DOS': 2, 'TRES': 3, 'CUATRO': 4, 'CINCO': 5, 'SEIS': 6, 'SIETE': 7,
         'OCHO': 8, 'NUEVE': 9, 'DIEZ': 10, 'ONCE': 11, 'DOCE': 12, 'TRECE': 13, 'CATORCE': 14,
@@ -155,6 +155,14 @@ def montar(mes):
     num = mes.split('-')[0]
     os.makedirs(f'fontes/{num}', exist_ok=True)
     ordem = sorted(inicio, key=lambda d: inicio[d])
+    # páginas do PDF de cada dia (para a tela de revisão)
+    reais = [int(re.search(r'(\d+)', os.path.basename(f))[1]) for f in sorted(glob.glob(f'ocr/{mes}/pg-*.txt'))]
+    mapa = {}
+    for k, n in enumerate(ordem):
+        a, b = inicio[n], (inicio[ordem[k + 1]] if k + 1 < len(ordem) else fim)
+        if b > a:
+            mapa[str(n)] = [reais[pags[a]], reais[pags[b - 1]]]
+    json.dump(mapa, open(f'fontes/{num}/paginas.json', 'w'), indent=0)
     for k, n in enumerate(ordem):
         a, b = inicio[n], (inicio[ordem[k + 1]] if k + 1 < len(ordem) else fim)
         ps = [('# ' if eh_titulo(p) else '') + p for p in paras[a:b]]
