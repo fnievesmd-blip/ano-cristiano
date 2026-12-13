@@ -70,11 +70,21 @@ async function gravar(path,txt,sha,msg){return api(encodeURI(path),{method:'PUT'
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 // o que merece olhar: reconstituições, lixo de OCR, letras e números misturados, palavras estranhas
-const SUSP=/⟦[^⟧]*⟧|\b(?:Je|eon|cran|delos|dela|nose|Hegó|Hegar|queJaron|Jos)\b|(?<=[a-záéíóú] )\d(?= [a-záéíóú])|[£|«_~^{}\[\]§¢¥®©@#*\\<>]|\b\w*\d+[a-záéíóúñ]+\w*\b|\b[a-záéíóúñ]+\d+\w*\b|\b[a-záéíóúñ]*[A-ZÁÉÍÓÚ]{2,}[a-záéíóúñ]+\b|\b[a-záéíóúñ]{19,}\b|\b(?![aeouy]\b)[b-df-hj-np-tv-xz]\b|\b\w*([a-z])\1\1\w*\b|\s[,.;:](?=\w)/g;
+const SUSP=new RegExp([
+ '⟦[^⟧]*⟧',
+ '(?<!\\p{L})(?:Je|eon|cran|delos|dela|nose|Hegó|Hegar|queJaron|Jos)(?!\\p{L})',
+ '(?<=\\p{Ll} )\\d(?= \\p{Ll})',
+ '[£|«_~^{}\\[\\]§¢¥®©@#*\\\\<>]',
+ '(?<![\\p{L}\\d])\\p{L}*\\d+\\p{Ll}+[\\p{L}\\d]*', '(?<![\\p{L}\\d])\\p{Ll}+\\d+[\\p{L}\\d]*',
+ '(?<!\\p{L})\\p{Ll}*\\p{Lu}{2,}\\p{Ll}+(?!\\p{L})',
+ '(?<!\\p{L})\\p{Ll}{19,}(?!\\p{L})',
+ '(?<!\\p{L})[b-df-hj-np-tv-xzñ](?!\\p{L})',
+ '(?<!\\p{L})\\p{L}*(\\p{Ll})\\1\\1\\p{L}*(?!\\p{L})',
+ '\\s[,.;:](?=\\p{L})'].join('|'),'gu');
 function marcar(t){let out='',i=0;
- const re=new RegExp(SUSP.source,'g');let m;while((m=re.exec(t))){out+=esc(t.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>';i=m.index+m[0].length;if(!m[0].length)re.lastIndex++;}
+ const re=new RegExp(SUSP.source,'gu');let m;while((m=re.exec(t))){out+=esc(t.slice(i,m.index))+'<mark>'+esc(m[0])+'</mark>';i=m.index+m[0].length;if(!m[0].length)re.lastIndex++;}
  return out+esc(t.slice(i));}
-function nsusp(t){return (t.match(new RegExp(SUSP.source,'g'))||[]).length}
+
 
 let revisados={},revSha=null,eps=[],revisoes='';
 async function inicio(){
