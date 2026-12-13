@@ -1,0 +1,67 @@
+name: OCR dos volumes
+
+# Roda só quando chamado (aba Actions → "OCR dos volumes" → Run workflow).
+# Para cada PDF em pdfs/ que ainda não tem a pasta ocr/<nome>/, faz o OCR em espanhol
+# (Tesseract, modelo tessdata_best) e grava um .txt por página em ocr/<nome>/pg-NNN.txt.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        mes: [01-enero, 02-febrero, 03-marzo, 04-abril, 05-mayo, 06-junio,
+              07-julio, 08-agosto, 09-septiembre, 10-octubre, 11-noviembre, 12-diciembre]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ver se precisa
+        id: chk
+        run: |
+          if [ -f "pdfs/${{ matrix.mes }}.pdf" ] && [ ! -d "ocr/${{ matrix.mes }}" ]; then echo "fazer=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Instalar Tesseract
+        if: steps.chk.outputs.fazer == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr poppler-utils parallel
+          mkdir -p /tmp/tess
+          curl -sSL -o /tmp/tess/spa.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/spa.traineddata
+      - name: OCR
+        if: steps.chk.outputs.fazer == '1'
+        run: |
+          mkdir -p /tmp/pg "ocr/${{ matrix.mes }}"
+          pdftoppm -r 300 -gray "pdfs/${{ matrix.mes }}.pdf" /tmp/pg/p
+          ls /tmp/pg/*.pgm | parallel -j "$(nproc)" 'OMP_THREAD_LIMIT=1 tesseract {} {.} -l spa --tessdata-dir /tmp/tess --psm 3 quiet'
+          for f in /tmp/pg/p-*.txt; do n=$(basename "$f" .txt | sed 's/^p-0*//'); cp "$f" "ocr/${{ matrix.mes }}/pg-$(printf %03d "$n").txt"; done
+          ls "ocr/${{ matrix.mes }}" | wc -l
+      - uses: actions/upload-artifact@v4
+        if: steps.chk.outputs.fazer == '1'
+        with:
+          name: ocr-${{ matrix.mes }}
+          path: ocr/${{ matrix.mes }}
+
+  salvar:
+    needs: ocr
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/art
+      - name: Commit
+        run: |
+          for d in /tmp/art/ocr-*; do [ -d "$d" ] || continue; m=${d#/tmp/art/ocr-}; mkdir -p "ocr/$m"; cp "$d"/*.txt "ocr/$m/"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ocr
+          git diff --cached --quiet && exit 0
+          git commit -m "OCR: $(ls /tmp/art | sed 's/ocr-//' | tr '\n' ' ')"
+          git pull --rebase
+          git push
