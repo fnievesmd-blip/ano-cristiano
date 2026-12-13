@@ -22,7 +22,7 @@ ANTIGAS = {'á': 'a', 'ó': 'o', 'é': 'e', 'ú': 'u', 'fué': 'fue', 'dió': 'd
 # palavras certas na época que o dicionário moderno confunde; deixar como estão
 MANTER = {'zelo', 'esta', 'mas', 'aun', 'solo', 'si', 'mi', 'tu', 'el', 'se', 'de', 'que', 'como',
           'cual', 'quien', 'donde', 'cuando', 'porque', 'luego', 'santa', 'santo', 'lisonjeo',
-          'fuisteis', 'formasteis', 'padecisteis', 'publica', 'janico', 'omnibus'}
+          'consagraran', 'fuisteis', 'formasteis', 'padecisteis', 'publica', 'janico', 'omnibus'}
 FORCAR = {'lucia': 'Lucía', 'jesus': 'Jesús', 'oton': 'Otón', 'si mismo': 'sí mismo',
           'si misma': 'sí misma', 'porqué': 'por qué', 'mia': 'mía', 'mio': 'mío',
           'asi': 'así', 'angeles': 'ángeles', 'aqui': 'aquí', 'alli': 'allí', 'quiza': 'quizá',
