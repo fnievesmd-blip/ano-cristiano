@@ -17,7 +17,9 @@ lido dia a dia como podcast. Responda ao Fernando em português.
 1. `python scripts/extrair_dia.py MM D > /tmp/raw.txt` e ler o texto **inteiro**. O OCR dos meses novos é
    bruto: pode ter um cabeçalho de página deturpado no meio ("ACABIO DEAL EXAX DR", "ENERO. DIA I. 33"),
    título falso ou um título de seção sem `#` — limpar isso também. Se o texto parecer cortado no começo
-   ou no fim, conferir `fontes/MM/` do dia vizinho (a divisão por dia é automática).
+   ou no fim, conferir `fontes/MM/` do dia vizinho (a divisão por dia é automática; `fontes/LEIAME.md`
+   lista os dias de risco). Se o dia trouxer o começo do dia seguinte, deixar de fora; se faltar o
+   começo, pegar do fim do dia anterior. Anotar em `revisoes.md`.
 2. Corrigir só erros de OCR. **Não modernizar** a ortografia (zelo, á, mas, religion, fué ficam como estão
    no `fiel/`). Erros típicos deste scan:
    - letras trocadas: Je→le, eon→con, cran→eran, Hegó→llegó, Jesueristo→Jesucristo, 4→á, 0→ó, 43→13;
