@@ -4,7 +4,8 @@ Projeto de Fernando: o "Año Cristiano" do P. Juan Croisset (trad. Isla, ed. Par
 lido dia a dia como podcast. Responda ao Fernando em português.
 
 ## Como funciona
-- `fontes/MM-mes.epub` — EPUB de cada mês (OCR já feito), ex. `01-enero.epub`, `12-diciembre.epub`.
+- `fontes/MM/DD.txt` — OCR bruto de cada dia (gerado de `ocr/` por `scripts/montar_mes.py`); para dezembro,
+  `fontes/12-diciembre.epub`. `pdfs/` tem os volumes escaneados e `ocr/MM-mes/` o OCR página a página.
 - `fiel/MM-DD.txt` — texto corrigido, ortografia de época, com o latim.
 - `textos/MM-DD.txt` — versão para a voz (sem latim, acentuação atual). **É o que vira áudio.**
 - O GitHub Actions (`.github/workflows/diario.yml`) roda todo dia ~05:17 de Buenos Aires: pega
@@ -13,7 +14,10 @@ lido dia a dia como podcast. Responda ao Fernando em português.
 - O trabalho do Claude é só **preparar os textos** dos dias seguintes.
 
 ## Preparar os textos de um dia (repetir para cada dia pedido)
-1. `python scripts/extrair_dia.py fontes/MM-mes.epub D > /tmp/raw.txt` (o EPUB do mês do dia) e ler o texto **inteiro**.
+1. `python scripts/extrair_dia.py MM D > /tmp/raw.txt` e ler o texto **inteiro**. O OCR dos meses novos é
+   bruto: pode ter um cabeçalho de página deturpado no meio ("ACABIO DEAL EXAX DR", "ENERO. DIA I. 33"),
+   título falso ou um título de seção sem `#` — limpar isso também. Se o texto parecer cortado no começo
+   ou no fim, conferir `fontes/MM/` do dia vizinho (a divisão por dia é automática).
 2. Corrigir só erros de OCR. **Não modernizar** a ortografia (zelo, á, mas, religion, fué ficam como estão
    no `fiel/`). Erros típicos deste scan:
    - letras trocadas: Je→le, eon→con, cran→eran, Hegó→llegó, Jesueristo→Jesucristo, 4→á, 0→ó, 43→13;
@@ -38,13 +42,7 @@ lido dia a dia como podcast. Responda ao Fernando em português.
 Referência de qualidade: `fiel/12-13.txt` e `textos/12-13.txt` (Santa Lucía), revisados à mão.
 
 ## Virada de mês
-Se faltar o EPUB do mês seguinte em `fontes/`, não inventar texto: anotar em `revisoes.md` que é preciso
-o Fernando mandar o PDF do volume (o OCR é feito num chat, com a skill livro-para-kindle) e parar.
-
-## Acrescentar o EPUB de um mês novo (feito num chat, a pedido do Fernando)
-- Nome: `fontes/MM-mes.epub`, mês em espanhol e minúsculas: 01-enero, 02-febrero, 03-marzo, 04-abril,
-  05-mayo, 06-junio, 07-julio, 08-agosto, 09-septiembre, 10-octubre, 11-noviembre, 12-diciembre.
-- `scripts/extrair_dia.py` espera um capítulo por dia em `OEBPS/text/diaNN.xhtml` (01–31), com títulos em
-  `<h1>/<h2>/<h3>` e texto em `<p>`, como no EPUB de dezembro. Gerar o EPUB nesse formato e testar
-  `python scripts/extrair_dia.py fontes/MM-mes.epub 1` antes do commit.
-- Commit só do EPUB (`git add fontes/MM-mes.epub`), mensagem "EPUB de <mes>", push para main.
+Se faltar `fontes/MM/` (ou o EPUB) do mês seguinte, não inventar texto: anotar em `revisoes.md` e parar.
+Para um volume novo: pôr o PDF em `pdfs/MM-mes.pdf`, rodar o workflow "OCR dos volumes" (aba Actions) e,
+quando terminar, `python scripts/montar_mes.py MM-mes`, conferir quantos dias saíram e fazer commit de
+`fontes/MM/`.
