@@ -1,0 +1,40 @@
+name: Episódio diário
+
+on:
+  schedule:
+    - cron: '17 8 * * *'   # todo dia ~05:17 em Buenos Aires (08:17 UTC)
+  workflow_dispatch:
+    inputs:
+      data:
+        description: 'Dia a publicar (AAAA-MM-DD). Vazio = hoje e os 6 dias anteriores que faltarem.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts mutagen
+      - name: Gerar e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/publicar.py "${{ inputs.data }}"
+      - name: Salvar feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add episodios.json feed.xml index.html
+          git diff --cached --quiet || git commit -m "Episódio $(TZ=America/Argentina/Buenos_Aires date +%F)"
+          git pull --rebase
+          git push
