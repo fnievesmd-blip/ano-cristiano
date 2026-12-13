@@ -2,8 +2,14 @@
 <title>Año Cristiano — texto del día</title>
 <style>body{font-family:Georgia,serif;max-width:680px;margin:2rem auto;padding:0 1.1rem;color:#222;background:#fbf8f1;line-height:1.6}
 h1,h2,h3{font-weight:normal;color:#7a1e1e}h1{font-size:1.5rem}h2{font-size:1.2rem;margin-top:2rem}h3{font-size:1rem;font-style:italic}
-a{color:#7a1e1e}.la{font-style:italic;color:#555}</style></head>
-<body><p><a href="./">← Todos los episodios</a></p><div id="t">Cargando…</div>
+a{color:#7a1e1e}.la{font-style:italic;color:#555}
+header.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem 1.2rem;border-bottom:1px solid #e4dccf;padding:0 0 .8rem;margin-bottom:1rem}
+header.topo a{text-decoration:none}header.topo .marca{color:#222;font-variant:small-caps;letter-spacing:.06em}
+nav.rede{display:flex;flex-wrap:wrap;gap:1rem;font:500 .85rem system-ui,sans-serif}
+footer.rede{border-top:1px solid #e4dccf;margin-top:2.5rem;padding-top:1rem;font-size:.9rem;color:#6b6058}</style></head>
+<body><header class="topo"><a class="marca" href="./">Año Cristiano</a><nav class="rede"><a href="https://fnievesmd-blip.github.io/biblioteca/">Biblioteca de Clássicos Católicos</a></nav></header>
+<p><a href="./">← Todos los episodios</a></p><div id="t">Cargando…</div>
+<footer class="rede">Más libros católicos antiguos, gratis para leer en el celular y en el Kindle: <a href="https://fnievesmd-blip.github.io/biblioteca/">Biblioteca de Clássicos Católicos</a>.</footer>
 <script>
 const d=new URLSearchParams(location.search).get('d')||'';const m=d.match(/^\d{4}-(\d{2})-(\d{2})$/);
 const el=document.getElementById('t');

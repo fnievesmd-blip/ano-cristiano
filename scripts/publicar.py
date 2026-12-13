@@ -150,6 +150,25 @@ def publicar_dia(data, eps, refazer=False):
     return True
 
 
+# Menu comum com os outros sites do projeto (lista "rede" do podcast.json)
+CSS_TOPO = ('header.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem 1.2rem;'
+            'border-bottom:1px solid #e4dccf;padding:0 0 .8rem;margin-bottom:1.5rem}'
+            'header.topo a{text-decoration:none}header.topo .marca{color:#222;font-variant:small-caps;letter-spacing:.06em}'
+            'nav.rede{display:flex;flex-wrap:wrap;gap:1rem;font:500 .85rem system-ui,sans-serif}'
+            'footer.rede{border-top:1px solid #e4dccf;margin-top:2.5rem;padding-top:1rem;font-size:.9rem;color:#6b6058}')
+
+
+def topo():
+    links = ''.join(f'<a href="{html.escape(r["url"])}">{html.escape(r["nome"])}</a>' for r in CONF.get('rede', []))
+    return f'<header class="topo"><a class="marca" href="./">Año Cristiano</a><nav class="rede">{links}</nav></header>'
+
+
+def rodape():
+    return ''.join(f'<footer class="rede">Más libros católicos antiguos, gratis para leer en el celular y en el Kindle: '
+                   f'<a href="{html.escape(r["url"])}">{html.escape(r["nome"])}</a>.</footer>'
+                   for r in CONF.get('rede', [])[:1])
+
+
 def escrever_feed(eps):
     eps = sorted(eps, key=lambda e: e['data'], reverse=True)
     dono = CONF.get('email', '').strip()
@@ -207,9 +226,9 @@ def escrever_feed(eps):
     pagina = f'''<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(CONF['titulo'])}</title>
 <style>body{{font-family:Georgia,serif;max-width:640px;margin:2rem auto;padding:0 1rem;color:#222;background:#fbf8f1}}
-h1{{font-weight:normal}}li{{margin:1.4rem 0;list-style:none}}audio{{width:100%;margin-top:.4rem}}code{{background:#eee;padding:2px 4px;word-break:break-all}}a{{color:#7a1e1e}}</style></head>
-<body><img src="capa.png" alt="" width="120"><h1>Año Cristiano</h1><p>P. Juan Croisset — un episodio por día.</p>
-<p>Para suscribirse en una app de podcasts, añada este feed: <code>{SITE}/feed.xml</code></p><ul>{linhas}</ul></body></html>
+h1{{font-weight:normal}}{CSS_TOPO}li{{margin:1.4rem 0;list-style:none}}audio{{width:100%;margin-top:.4rem}}code{{background:#eee;padding:2px 4px;word-break:break-all}}a{{color:#7a1e1e}}</style></head>
+<body>{topo()}<img src="capa.png" alt="" width="120"><h1>Año Cristiano</h1><p>P. Juan Croisset — un episodio por día.</p>
+<p>Para suscribirse en una app de podcasts, añada este feed: <code>{SITE}/feed.xml</code></p><ul>{linhas}</ul>{rodape()}</body></html>
 '''
     open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf-8').write(pagina)
 
