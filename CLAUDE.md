@@ -37,7 +37,8 @@ lido dia a dia como podcast. Responda ao Fernando em português.
    linha em branco. Linha 1 = "DIA ...", linha 2 = nome do santo (vira o título do episódio).
 6. `python scripts/preparar_fala.py fiel/MM-DD.txt textos/MM-DD.txt -v` (precisa `pip install wordfreq`).
    Conferir a lista de palavras reacentuadas; se alguma estiver errada, acrescentar em MANTER/FORCAR no script.
-   Conferir que `textos/` não tem latim nem `⟦`.
+   Conferir que `textos/` não tem latim nem `⟦`. Em `textos/`, títulos de seção ficam em linhas próprias
+   começando com `# ` (o script já faz isso): eles viram os capítulos do episódio e não são lidos com o `#`.
 7. Em `revisoes.md`, acrescentar uma linha por dia com o que ficou incerto (ou "sem pendências").
 8. `git add fiel textos revisoes.md scripts && git commit -m "Textos D1–D2/MM" && git push`.
 
@@ -48,3 +49,10 @@ Se faltar `fontes/MM/` (ou o EPUB) do mês seguinte, não inventar texto: anotar
 Para um volume novo: pôr o PDF em `pdfs/MM-mes.pdf`, rodar o workflow "OCR dos volumes" (aba Actions) e,
 quando terminar, `python scripts/montar_mes.py MM-mes`, conferir quantos dias saíram e fazer commit de
 `fontes/MM/`.
+
+## Revisões pedidas pelo Fernando
+Quando ele pedir para corrigir algo num dia (palavra errada, pronúncia, trecho faltando): corrigir em
+`fiel/MM-DD.txt` **e** em `textos/MM-DD.txt` (à mão, sem rodar de novo o preparar_fala, para não perder
+ajustes já feitos), commit e push. Se o dia já foi publicado, o workflow "Refazer episódio revisado"
+gera o áudio de novo sozinho. Marcar a pendência como resolvida em `revisoes.md`.
+Pronúncia errada de uma palavra que se repete: acrescentar em FORCAR no `scripts/preparar_fala.py`.

@@ -85,7 +85,7 @@ def preparar(texto):
             h = p.lstrip('# ').rstrip('.').strip().lower()
             h = re.sub(r'[a-záéíóúñü]+', lambda m: m[0].capitalize() if m[0].capitalize() in nomes else m[0], h)
             h = re.sub(r'[A-Za-zÁÉÍÓÚáéíóúÑñü]+', lambda m: acentuar(m[0]), h)
-            out.append(h[0].upper() + h[1:] + '.')
+            out.append('# ' + h[0].upper() + h[1:] + '.')
             continue
         if eh_latim(p):
             continue

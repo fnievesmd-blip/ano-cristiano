@@ -1,0 +1,58 @@
+name: Refazer episódio revisado
+
+# Quando um texto de textos/ muda (revisão), gera de novo o áudio dos dias que já foram publicados.
+# Também dá para rodar à mão (aba Actions → "Refazer episódio revisado" → Run workflow).
+
+on:
+  push:
+    branches: [main]
+    paths: ['textos/**']
+  workflow_dispatch:
+    inputs:
+      data:
+        description: 'Dia a refazer (AAAA-MM-DD)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  refazer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts mutagen
+      - name: Achar os dias a refazer
+        id: dias
+        run: |
+          if [ -n "${{ inputs.data }}" ]; then echo "lista=${{ inputs.data }}" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess
+          mud = subprocess.run(['git', 'diff', '--name-only', 'HEAD~1', 'HEAD', '--', 'textos'], capture_output=True, text=True).stdout.split()
+          mmdd = {f.split('/')[-1][:-4] for f in mud}
+          eps = json.load(open('episodios.json'))
+          print('lista=' + ' '.join(e['data'] for e in eps if e['data'][5:] in mmdd))
+          PY
+      - name: Refazer
+        if: steps.dias.outputs.lista != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/publicar.py ${{ steps.dias.outputs.lista }} --refazer
+      - name: Salvar
+        if: steps.dias.outputs.lista != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add episodios.json feed.xml index.html transcricoes capitulos
+          git diff --cached --quiet || git commit -m "Episódio refeito: ${{ steps.dias.outputs.lista }}"
+          git pull --rebase
+          git push

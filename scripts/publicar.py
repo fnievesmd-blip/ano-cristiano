@@ -1,12 +1,17 @@
-"""Publica o episódio do dia: gera o MP3 (voz es-AR-TomasNeural), sobe para o release
-"episodios" do GitHub e refaz feed.xml e index.html.
+"""Publica o episódio do dia: gera o MP3 (voz es-AR-TomasNeural) com capítulos, a transcrição
+(.vtt) e os capítulos (.json), sobe o MP3 para o release "episodios" e refaz feed.xml e index.html.
 
 Roda sozinho todo dia pelo GitHub Actions (.github/workflows/diario.yml).
-Uso manual:  python scripts/publicar.py            -> hoje (horário de Buenos Aires)
-             python scripts/publicar.py 2026-12-13 -> um dia específico
-Publica também, dos últimos 7 dias, os que tinham texto pronto mas ficaram sem episódio.
+Uso manual:  python scripts/publicar.py                    -> hoje (horário de Buenos Aires)
+             python scripts/publicar.py 2026-12-13         -> um dia específico
+             python scripts/publicar.py 2026-12-13 --refazer -> gera de novo um dia já publicado
+             python scripts/publicar.py --so-feed          -> só refaz feed.xml e index.html
+Sem data, publica também, dos últimos 7 dias, os que tinham texto pronto mas ficaram sem episódio.
+
+Em textos/MM-DD.txt, as linhas que começam com '# ' são títulos de seção: viram capítulos
+(não são lidas com o '#').
 """
-import asyncio, datetime as dt, html, json, os, subprocess, sys
+import asyncio, datetime as dt, html, json, os, re, subprocess, sys
 from email.utils import format_datetime
 from zoneinfo import ZoneInfo
 
@@ -20,84 +25,189 @@ MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto
          'septiembre', 'octubre', 'noviembre', 'diciembre']
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EPS = os.path.join(RAIZ, 'episodios.json')
+CONF = json.load(open(os.path.join(RAIZ, 'podcast.json'), encoding='utf-8'))
 
 
 def sh(*args, check=True):
     return subprocess.run(args, check=check, capture_output=True, text=True)
 
 
-def titulo_do_texto(texto):
-    linhas = [l.strip() for l in texto.split('\n\n') if l.strip()]
-    return linhas[1].rstrip('.') if len(linhas) > 1 else ''
+def hms(s, ms=False):
+    h, m, seg = int(s // 3600), int(s % 3600 // 60), s % 60
+    return f'{h:02d}:{m:02d}:{seg:06.3f}' if ms else f'{h:02d}:{m:02d}:{int(seg):02d}'
 
 
-def publicar_dia(data, eps):
+def secoes(texto, abertura):
+    """Divide o texto em capítulos: [(título, [parágrafos])]."""
+    caps = [['Introducción', [abertura]]]
+    anterior_titulo = 0
+    for p in [p.strip() for p in texto.split('\n\n') if p.strip()]:
+        if p.startswith('# '):
+            t = p[2:].strip().rstrip('.')
+            if anterior_titulo == 1:      # título seguido de título: junta (Meditación — Sobre ...)
+                ant = caps[-1][0]
+                caps[-1][0] = t if re.match(r'^D[ií]a\b', ant) or ant == 'Introducción' else f'{ant} — {t}'
+            elif caps[-1][0] == 'Introducción' and len(caps[-1][1]) == 1:
+                caps[-1][0] = t
+            else:
+                caps.append([t, []])
+            caps[-1][1].append(p[2:].strip())   # o título também é lido
+            anterior_titulo += 1
+        else:
+            caps[-1][1].append(p)
+            anterior_titulo = 0
+    return [(t, ps) for t, ps in caps if ps]
+
+
+async def sintetizar(texto):
+    """Devolve (bytes do MP3, [(início s, fim s, frase)])."""
+    import edge_tts
+    audio, frases = bytearray(), []
+    async for ev in edge_tts.Communicate(texto, VOZ, rate='-5%', boundary='SentenceBoundary').stream():
+        if ev['type'] == 'audio':
+            audio += ev['data']
+        elif ev['type'] in ('SentenceBoundary', 'WordBoundary'):
+            ini = ev['offset'] / 1e7
+            frases.append((ini, ini + ev['duration'] / 1e7, ev['text']))
+    return bytes(audio), frases
+
+
+def duracao(dados):
+    from mutagen.mp3 import MP3
+    import io
+    return MP3(io.BytesIO(dados)).info.length
+
+
+def gerar_audio(data, texto, mp3):
+    abertura = f'Año Cristiano, del padre Juan Croisset. {data.day} de {MESES[data.month - 1]}.'
+    caps = secoes(texto, abertura)
+    tudo, capitulos, cues, t0 = bytearray(), [], [], 0.0
+    for titulo, ps in caps:
+        dados, frases = asyncio.run(sintetizar('\n\n'.join(ps)))
+        capitulos.append({'startTime': round(t0, 2), 'title': titulo})
+        cues += [(t0 + a, t0 + b, f) for a, b, f in frases]
+        tudo += dados
+        t0 += duracao(dados)
+    open(mp3, 'wb').write(tudo)
+
+    # capítulos também dentro do MP3 (ID3 CHAP), para apps que leem só do arquivo
+    from mutagen.id3 import ID3, CHAP, CTOC, TIT2, TALB, TPE1, CTOCFlags, ID3NoHeaderError
+    try:
+        tags = ID3(mp3)
+    except ID3NoHeaderError:
+        tags = ID3()
+    ids = []
+    for i, c in enumerate(capitulos):
+        fim = capitulos[i + 1]['startTime'] if i + 1 < len(capitulos) else t0
+        ids.append(f'ch{i}')
+        tags.add(CHAP(element_id=f'ch{i}', start_time=int(c['startTime'] * 1000), end_time=int(fim * 1000),
+                      sub_frames=[TIT2(text=[c['title']])]))
+    tags.add(CTOC(element_id='toc', flags=CTOCFlags.TOP_LEVEL | CTOCFlags.ORDERED, child_element_ids=ids,
+                  sub_frames=[TIT2(text=['Capítulos'])]))
+    tags.add(TALB(text=['Año Cristiano — P. Juan Croisset'])); tags.add(TPE1(text=['P. Juan Croisset']))
+    tags.save(mp3, v2_version=3)
+
+    # transcrição WebVTT e capítulos JSON (Podcasting 2.0), servidos pelo GitHub Pages
     chave = data.isoformat()
-    if any(e['data'] == chave for e in eps):
+    os.makedirs(os.path.join(RAIZ, 'transcricoes'), exist_ok=True)
+    os.makedirs(os.path.join(RAIZ, 'capitulos'), exist_ok=True)
+    vtt = ['WEBVTT', '']
+    for a, b, f in cues:
+        vtt += [f'{hms(a, True)} --> {hms(b, True)}', f.strip(), '']
+    open(os.path.join(RAIZ, 'transcricoes', f'{chave}.vtt'), 'w', encoding='utf-8').write('\n'.join(vtt))
+    json.dump({'version': '1.2.0', 'chapters': capitulos},
+              open(os.path.join(RAIZ, 'capitulos', f'{chave}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return int(t0), capitulos
+
+
+def publicar_dia(data, eps, refazer=False):
+    chave = data.isoformat()
+    ja = [e for e in eps if e['data'] == chave]
+    if ja and not refazer:
         print(chave, 'já publicado'); return False
     arq = os.path.join(RAIZ, 'textos', f'{data.month:02d}-{data.day:02d}.txt')
     if not os.path.exists(arq):
         print(chave, 'sem texto pronto em', os.path.relpath(arq, RAIZ)); return False
     texto = open(arq, encoding='utf-8').read()
-    santo = titulo_do_texto(texto)
-    fala = f'Año Cristiano, del padre Juan Croisset. {data.day} de {MESES[data.month - 1]}.\n\n' + texto
+    paras = [p.strip() for p in texto.split('\n\n') if p.strip()]
+    santo = paras[1].lstrip('# ').rstrip('.') if len(paras) > 1 else ''
 
-    import edge_tts
     mp3 = f'/tmp/{chave}.mp3'
-    asyncio.run(edge_tts.Communicate(fala, VOZ, rate='-5%').save(mp3))
-
-    from mutagen.mp3 import MP3
-    dur = int(MP3(mp3).info.length)
+    dur, capitulos = gerar_audio(data, texto, mp3)
     if sh('gh', 'release', 'view', TAG, check=False).returncode != 0:
         sh('gh', 'release', 'create', TAG, '--title', 'Episódios',
            '--notes', 'Arquivos de áudio do podcast. O feed é ' + SITE + '/feed.xml')
     sh('gh', 'release', 'upload', TAG, mp3, '--clobber')
+    for e in ja:
+        eps.remove(e)
     eps.append({'data': chave,
                 'titulo': f'{data.day} de {MESES[data.month - 1]} — {santo}',
                 'url': f'https://github.com/{REPO}/releases/download/{TAG}/{chave}.mp3',
-                'bytes': os.path.getsize(mp3), 'duracao': dur})
-    print(chave, 'publicado:', santo, f'({dur // 60} min)')
+                'bytes': os.path.getsize(mp3), 'duracao': dur,
+                'capitulos': [[c['startTime'], c['title']] for c in capitulos],
+                'versao': ja[0].get('versao', 1) + 1 if ja else 1})
+    print(chave, 'publicado:', santo, f'({dur // 60} min, {len(capitulos)} capítulos)')
     return True
 
 
 def escrever_feed(eps):
     eps = sorted(eps, key=lambda e: e['data'], reverse=True)
+    dono = CONF.get('email', '').strip()
     itens = []
     for e in eps:
         d = dt.date.fromisoformat(e['data'])
         quando = dt.datetime(d.year, d.month, d.day, 5, 0, tzinfo=TZ)
-        h, m, s = e['duracao'] // 3600, e['duracao'] % 3600 // 60, e['duracao'] % 60
+        caps = e.get('capitulos', [])
+        indice = ''.join(f'{hms(t)} {html.escape(c)}<br/>' for t, c in caps)
+        desc = ('<p>Año Cristiano del P. Juan Croisset: vida del santo, misa del día, meditación, '
+                f'jaculatorias y propósitos.</p><p>{indice}</p><p><a href="{SITE}/texto.html?d={e["data"]}">'
+                'Leer el texto del día</a></p>')
+        extra = ''
+        if os.path.exists(os.path.join(RAIZ, 'transcricoes', f'{e["data"]}.vtt')):
+            extra += f'\n      <podcast:transcript url="{SITE}/transcricoes/{e["data"]}.vtt" type="text/vtt" language="es"/>'
+        if os.path.exists(os.path.join(RAIZ, 'capitulos', f'{e["data"]}.json')):
+            extra += f'\n      <podcast:chapters url="{SITE}/capitulos/{e["data"]}.json" type="application/json+chapters"/>'
+        url = e['url'] + (f'?v={e["versao"]}' if e.get('versao', 1) > 1 else '')
         itens.append(f'''    <item>
       <title>{html.escape(e['titulo'])}</title>
-      <description>Año Cristiano del P. Juan Croisset: vida del santo, epístola y evangelio del día, meditación, jaculatorias y propósitos.</description>
-      <enclosure url="{e['url']}" length="{e['bytes']}" type="audio/mpeg"/>
+      <description><![CDATA[{desc}]]></description>
+      <enclosure url="{html.escape(url)}" length="{e['bytes']}" type="audio/mpeg"/>
       <guid isPermaLink="false">{e['data']}</guid>
       <pubDate>{format_datetime(quando)}</pubDate>
-      <itunes:duration>{h:02d}:{m:02d}:{s:02d}</itunes:duration>
+      <itunes:duration>{hms(e['duracao'])}</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>{extra}
     </item>''')
+    owner = (f'\n    <itunes:owner><itunes:name>{html.escape(CONF["autor"])}</itunes:name>'
+             f'<itunes:email>{html.escape(dono)}</itunes:email></itunes:owner>') if dono else ''
     feed = f'''<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
-    <title>Año Cristiano — P. Juan Croisset</title>
+    <title>{html.escape(CONF['titulo'])}</title>
     <link>{SITE}/</link>
     <atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/>
     <language>es</language>
-    <description>El Año Cristiano del P. Juan Croisset (trad. del P. José Francisco de Isla, ed. París 1864), leído día a día: la vida del santo, la misa, la meditación y los propósitos.</description>
-    <itunes:author>P. Juan Croisset</itunes:author>
+    <description>{html.escape(CONF['descricao'])}</description>
+    <itunes:summary>{html.escape(CONF['descricao'])}</itunes:summary>
+    <itunes:author>{html.escape(CONF['autor'])}</itunes:author>{owner}
     <itunes:image href="{SITE}/capa.png"/>
+    <image><url>{SITE}/capa.png</url><title>{html.escape(CONF['titulo'])}</title><link>{SITE}/</link></image>
     <itunes:category text="Religion &amp; Spirituality"><itunes:category text="Christianity"/></itunes:category>
     <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <podcast:locked>{'yes' if dono else 'no'}</podcast:locked>
 {chr(10).join(itens)}
   </channel>
 </rss>
 '''
     open(os.path.join(RAIZ, 'feed.xml'), 'w', encoding='utf-8').write(feed)
 
-    linhas = ''.join(f'<li><b>{html.escape(e["titulo"])}</b><br><audio controls preload="none" src="{e["url"]}"></audio></li>' for e in eps)
+    linhas = ''.join(
+        f'<li><b>{html.escape(e["titulo"])}</b><br><audio controls preload="none" src="{e["url"]}"></audio>'
+        f'<br><a href="texto.html?d={e["data"]}">Leer el texto</a></li>' for e in eps)
     pagina = f'''<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Año Cristiano — P. Juan Croisset</title>
+<title>{html.escape(CONF['titulo'])}</title>
 <style>body{{font-family:Georgia,serif;max-width:640px;margin:2rem auto;padding:0 1rem;color:#222;background:#fbf8f1}}
-h1{{font-weight:normal}}li{{margin:1.2rem 0;list-style:none}}audio{{width:100%;margin-top:.4rem}}code{{background:#eee;padding:2px 4px}}</style></head>
+h1{{font-weight:normal}}li{{margin:1.4rem 0;list-style:none}}audio{{width:100%;margin-top:.4rem}}code{{background:#eee;padding:2px 4px;word-break:break-all}}a{{color:#7a1e1e}}</style></head>
 <body><img src="capa.png" alt="" width="120"><h1>Año Cristiano</h1><p>P. Juan Croisset — un episodio por día.</p>
 <p>Para suscribirse en una app de podcasts, añada este feed: <code>{SITE}/feed.xml</code></p><ul>{linhas}</ul></body></html>
 '''
@@ -106,12 +216,15 @@ h1{{font-weight:normal}}li{{margin:1.2rem 0;list-style:none}}audio{{width:100%;m
 
 if __name__ == '__main__':
     eps = json.load(open(EPS, encoding='utf-8')) if os.path.exists(EPS) else []
-    hoje = dt.datetime.now(TZ).date()
-    if len(sys.argv) > 1 and sys.argv[1].strip():
-        dias = [dt.date.fromisoformat(sys.argv[1].strip())]
-    else:
-        dias = [hoje - dt.timedelta(days=k) for k in range(6, -1, -1)]
-    for d in dias:
-        publicar_dia(d, eps)
+    args = [a for a in sys.argv[1:] if a.strip()]
+    if '--so-feed' not in args:
+        hoje = dt.datetime.now(TZ).date()
+        datas = [a for a in args if re.fullmatch(r'\d{4}-\d{2}-\d{2}', a)]
+        if datas:
+            for d in datas:
+                publicar_dia(dt.date.fromisoformat(d), eps, refazer='--refazer' in args)
+        else:
+            for k in range(6, -1, -1):
+                publicar_dia(hoje - dt.timedelta(days=k), eps)
     json.dump(eps, open(EPS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     escrever_feed(eps)

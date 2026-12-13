@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Año Cristiano — texto del día</title>
+<style>body{font-family:Georgia,serif;max-width:680px;margin:2rem auto;padding:0 1.1rem;color:#222;background:#fbf8f1;line-height:1.6}
+h1,h2,h3{font-weight:normal;color:#7a1e1e}h1{font-size:1.5rem}h2{font-size:1.2rem;margin-top:2rem}h3{font-size:1rem;font-style:italic}
+a{color:#7a1e1e}.la{font-style:italic;color:#555}</style></head>
+<body><p><a href="./">← Todos los episodios</a></p><div id="t">Cargando…</div>
+<script>
+const d=new URLSearchParams(location.search).get('d')||'';const m=d.match(/^\d{4}-(\d{2})-(\d{2})$/);
+const el=document.getElementById('t');
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+if(!m){el.textContent='Día no indicado.';}else fetch(`fiel/${m[1]}-${m[2]}.txt`).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+ const ps=t.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);let html='',n=0;
+ for(const p of ps){const tit=p===p.toUpperCase()&&p.length<90&&/[A-ZÁÉÍÓÚ]{3}/.test(p);
+  if(tit){html+=n<2?`<h1>${esc(p)}</h1>`:`<h2>${esc(p)}</h2>`;n++;}
+  else{const la=/\b(et|est|enim|qui|quæ|Dominus|Deus|nostrum|tempore)\b/.test(p)&&!/\b(el|los|que|del)\b/.test(p);
+   html+=`<p${la?' class="la"':''}>${esc(p)}</p>`;}}
+ el.innerHTML=html;document.title=ps[1]||document.title;}).catch(()=>{el.textContent='Texto no encontrado.';});
+</script></body></html>
