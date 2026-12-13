@@ -2,6 +2,7 @@
 fontes/MM/DD.txt, com títulos marcados com '# ' e parágrafos separados por linha em branco.
 
 Uso:  python scripts/montar_mes.py 01-enero
+      python scripts/montar_mes.py 12-diciembre --so-paginas   (só fontes/12/paginas.json)
 Só reorganiza: não corrige erros de OCR (isso é feito dia a dia, ver CLAUDE.md).
 """
 import difflib, glob, json, os, re, sys
@@ -93,7 +94,7 @@ def paragrafos(texto):
             yield p
 
 
-def montar(mes):
+def montar(mes, so_paginas=False):
     paras, pags, cabs = [], [], {}   # pags[i] = página do parágrafo i; cabs[dia] = 1ª página com esse cabeçalho
     for npg, (cab, pg) in enumerate(paginas(mes)):
         if cab and cab not in cabs:
@@ -163,6 +164,8 @@ def montar(mes):
         if b > a:
             mapa[str(n)] = [reais[pags[a]], reais[pags[b - 1]]]
     json.dump(mapa, open(f'fontes/{num}/paginas.json', 'w'), indent=0)
+    if so_paginas:
+        print(f'{mes}: páginas de {len(mapa)} dias'); return
     for k, n in enumerate(ordem):
         a, b = inicio[n], (inicio[ordem[k + 1]] if k + 1 < len(ordem) else fim)
         ps = [('# ' if eh_titulo(p) else '') + p for p in paras[a:b]]
@@ -175,5 +178,6 @@ def montar(mes):
 
 
 if __name__ == '__main__':
-    for mes in sys.argv[1:]:
-        montar(mes)
+    so = '--so-paginas' in sys.argv     # mês que já tem texto melhor (ex.: dezembro, do EPUB)
+    for mes in [a for a in sys.argv[1:] if not a.startswith('--')]:
+        montar(mes, so)
