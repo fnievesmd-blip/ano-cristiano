@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Año Cristiano — P. Juan Croisset</title>
+    <link>https://fnievesmd-blip.github.io/ano-cristiano/</link>
+    <atom:link href="https://fnievesmd-blip.github.io/ano-cristiano/feed.xml" rel="self" type="application/rss+xml"/>
+    <language>es</language>
+    <description>El Año Cristiano del P. Juan Croisset (trad. del P. José Francisco de Isla, ed. París 1864), leído día a día: la vida del santo, la misa, la meditación y los propósitos.</description>
+    <itunes:author>P. Juan Croisset</itunes:author>
+    <itunes:image href="https://fnievesmd-blip.github.io/ano-cristiano/capa.png"/>
+    <itunes:category text="Religion &amp; Spirituality"><itunes:category text="Christianity"/></itunes:category>
+    <itunes:explicit>false</itunes:explicit>
+    <item>
+      <title>13 de diciembre — Santa Lucía, virgen y mártir</title>
+      <description>Año Cristiano del P. Juan Croisset: vida del santo, epístola y evangelio del día, meditación, jaculatorias y propósitos.</description>
+      <enclosure url="https://github.com/fnievesmd-blip/ano-cristiano/releases/download/episodios/2026-12-13.mp3" length="9824688" type="audio/mpeg"/>
+      <guid isPermaLink="false">2026-12-13</guid>
+      <pubDate>Sun, 13 Dec 2026 05:00:00 -0300</pubDate>
+      <itunes:duration>00:27:17</itunes:duration>
+    </item>
+  </channel>
+</rss>
