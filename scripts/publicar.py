@@ -220,15 +220,36 @@ def escrever_feed(eps):
 '''
     open(os.path.join(RAIZ, 'feed.xml'), 'w', encoding='utf-8').write(feed)
 
+    def audio_url(e):
+        return e['url'] + (f'?v={e["versao"]}' if e.get('versao', 1) > 1 else '')
+
     linhas = ''.join(
-        f'<li><b>{html.escape(e["titulo"])}</b><br><audio controls preload="none" src="{e["url"]}"></audio>'
+        f'<li><b>{html.escape(e["titulo"])}</b> <span class="dur">· {round(e["duracao"] / 60)} min</span>'
+        f'<br><audio controls preload="none" src="{html.escape(audio_url(e))}"></audio>'
         f'<br><a href="texto.html?d={e["data"]}">Leer el texto</a></li>' for e in eps)
+    desc = html.escape(CONF['descricao'])
+    # Botões das plataformas (lista "plataformas" do podcast.json: nome + url); o feed sempre aparece por último
+    botoes = ''.join(f'<a class="btn" href="{html.escape(p["url"])}">{html.escape(p["nome"])}</a>'
+                     for p in CONF.get('plataformas', []))
+    botoes += (f'<button class="btn" type="button" onclick="navigator.clipboard.writeText(\'{SITE}/feed.xml\')'
+               f'.then(()=>this.textContent=\'Feed copiado ✓\')">Otra app: copiar el feed</button>')
     pagina = f'''<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(CONF['titulo'])}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{SITE}/">
+<link rel="alternate" type="application/rss+xml" title="{html.escape(CONF['titulo'])}" href="{SITE}/feed.xml">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_AR">
+<meta property="og:title" content="{html.escape(CONF['titulo'])}"><meta property="og:description" content="{desc}">
+<meta property="og:url" content="{SITE}/"><meta property="og:image" content="{SITE}/capa.png">
+<meta property="og:image:width" content="1400"><meta property="og:image:height" content="1400">
+<meta name="twitter:card" content="summary">
 <style>body{{font-family:Georgia,serif;max-width:640px;margin:2rem auto;padding:0 1rem;color:#222;background:#fbf8f1}}
-h1{{font-weight:normal}}{CSS_TOPO}li{{margin:1.4rem 0;list-style:none}}audio{{width:100%;margin-top:.4rem}}code{{background:#eee;padding:2px 4px;word-break:break-all}}a{{color:#7a1e1e}}</style></head>
-<body>{topo()}<img src="capa.png" alt="" width="120"><h1>Año Cristiano</h1><p>P. Juan Croisset — un episodio por día.</p>
-<p>Para suscribirse en una app de podcasts, añada este feed: <code>{SITE}/feed.xml</code></p><ul>{linhas}</ul>{rodape()}</body></html>
+h1{{font-weight:normal;margin:.2rem 0}}{CSS_TOPO}li{{margin:1.4rem 0;list-style:none}}ul{{padding:0}}audio{{width:100%;margin-top:.4rem}}a{{color:#7a1e1e}}
+.cab{{display:flex;gap:1rem;align-items:center}}.cab img{{border-radius:6px}}.dur{{color:#6b6058;font-size:.9rem}}
+.subs{{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.5rem}}.btn{{font:500 .9rem system-ui,sans-serif;padding:.45rem .8rem;border:1px solid #7a1e1e;border-radius:999px;background:#fff;color:#7a1e1e;text-decoration:none;cursor:pointer}}</style></head>
+<body>{topo()}<div class="cab"><img src="capa.png" alt="Portada del podcast Año Cristiano" width="110" height="110"><div><h1>Año Cristiano</h1><p style="margin:0">P. Juan Croisset — un episodio por día.</p></div></div>
+<p>{desc} Lectura en voz sintética; cada episodio sale temprano por la mañana.</p>
+<div class="subs">{botoes}</div><ul>{linhas}</ul>{rodape()}</body></html>
 '''
     open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf-8').write(pagina)
 
