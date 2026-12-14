@@ -15,6 +15,17 @@
     <itunes:type>episodic</itunes:type>
     <podcast:locked>no</podcast:locked>
     <item>
+      <title>14 de diciembre — San Juan de la Cruz</title>
+      <description><![CDATA[<p>Año Cristiano del P. Juan Croisset: vida del santo, misa del día, meditación, jaculatorias y propósitos.</p><p>00:00:00 San Juan de la Cruz<br/>00:19:38 Nota<br/>00:19:47 San Nicasio, obispo y mártir<br/>00:27:02 Martirologio romano<br/>00:30:10 Nota<br/>00:30:30 Reflexiones<br/>00:34:20 Meditación — De los pesares que tendrá un condenado<br/>00:34:24 Punto primero<br/>00:36:25 Punto segundo<br/>00:38:59 Jaculatorias<br/>00:39:13 Propósitos<br/></p><p><a href="https://fnievesmd-blip.github.io/ano-cristiano/texto.html?d=2026-12-14">Leer el texto del día</a></p>]]></description>
+      <enclosure url="https://github.com/fnievesmd-blip/ano-cristiano/releases/download/episodios/2026-12-14.mp3" length="14686499" type="audio/mpeg"/>
+      <guid isPermaLink="false">2026-12-14</guid>
+      <pubDate>Mon, 14 Dec 2026 05:00:00 -0300</pubDate>
+      <itunes:duration>00:40:44</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <podcast:transcript url="https://fnievesmd-blip.github.io/ano-cristiano/transcricoes/2026-12-14.vtt" type="text/vtt" language="es"/>
+      <podcast:chapters url="https://fnievesmd-blip.github.io/ano-cristiano/capitulos/2026-12-14.json" type="application/json+chapters"/>
+    </item>
+    <item>
       <title>13 de diciembre — Santa Lucía, virgen y mártir</title>
       <description><![CDATA[<p>Año Cristiano del P. Juan Croisset: vida del santo, misa del día, meditación, jaculatorias y propósitos.</p><p>00:00:00 Santa Lucía, virgen y mártir<br/>00:13:23 Martirologio romano<br/>00:16:15 Nota<br/>00:16:39 Reflexiones<br/>00:20:16 Meditación — Cuánto aborrece Dios el pecado<br/>00:20:21 Punto primero<br/>00:22:48 Punto segundo<br/>00:25:27 Jaculatorias<br/>00:25:39 Propósitos<br/></p><p><a href="https://fnievesmd-blip.github.io/ano-cristiano/texto.html?d=2026-12-13">Leer el texto del día</a></p>]]></description>
       <enclosure url="https://github.com/fnievesmd-blip/ano-cristiano/releases/download/episodios/2026-12-13.mp3?v=2" length="9839063" type="audio/mpeg"/>

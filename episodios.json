@@ -44,5 +44,59 @@
    ]
   ],
   "versao": 2
+ },
+ {
+  "data": "2026-12-14",
+  "titulo": "14 de diciembre — San Juan de la Cruz",
+  "url": "https://github.com/fnievesmd-blip/ano-cristiano/releases/download/episodios/2026-12-14.mp3",
+  "bytes": 14686499,
+  "duracao": 2444,
+  "capitulos": [
+   [
+    0.0,
+    "San Juan de la Cruz"
+   ],
+   [
+    1178.47,
+    "Nota"
+   ],
+   [
+    1187.9,
+    "San Nicasio, obispo y mártir"
+   ],
+   [
+    1622.5,
+    "Martirologio romano"
+   ],
+   [
+    1810.06,
+    "Nota"
+   ],
+   [
+    1830.34,
+    "Reflexiones"
+   ],
+   [
+    2060.21,
+    "Meditación — De los pesares que tendrá un condenado"
+   ],
+   [
+    2064.94,
+    "Punto primero"
+   ],
+   [
+    2185.56,
+    "Punto segundo"
+   ],
+   [
+    2339.98,
+    "Jaculatorias"
+   ],
+   [
+    2353.9,
+    "Propósitos"
+   ]
+  ],
+  "versao": 1
  }
 ]
