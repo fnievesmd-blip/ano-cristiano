@@ -12,7 +12,7 @@ header.topo a{text-decoration:none}header.topo .marca{color:#222;font-variant:sm
 nav.rede{display:flex;flex-wrap:wrap;gap:1rem;font:500 .85rem system-ui,sans-serif}
 footer.rede{border-top:1px solid #e4dccf;margin-top:2.5rem;padding-top:1rem;font-size:.9rem;color:#6b6058}</style></head>
 <body><header class="topo"><a class="marca" href="./">Año Cristiano</a><nav class="rede"><a href="https://fnievesmd-blip.github.io/biblioteca/">Biblioteca de Clásicos Católicos</a></nav></header>
-<p><a href="./">← Todos los episodios</a></p><div id="t">Cargando…</div>
+<p><a href="./">← Todos los episodios</a></p><div id="audio"></div><div id="t">Cargando…</div>
 <footer class="rede">Más libros católicos antiguos, gratis para leer en el celular y en el Kindle: <a href="https://fnievesmd-blip.github.io/biblioteca/">Biblioteca de Clásicos Católicos</a>.</footer>
 <script>
 const d=new URLSearchParams(location.search).get('d')||'';const m=d.match(/^\d{4}-(\d{2})-(\d{2})$/);
@@ -25,4 +25,5 @@ if(!m){el.textContent='Día no indicado.';}else fetch(`fiel/${m[1]}-${m[2]}.txt`
   else{const la=/\b(et|est|enim|qui|quæ|Dominus|Deus|nostrum|tempore)\b/.test(p)&&!/\b(el|los|que|del)\b/.test(p);
    html+=`<p${la?' class="la"':''}>${esc(p)}</p>`;}}
  el.innerHTML=html;document.title=ps[1]||document.title;}).catch(()=>{el.textContent='Texto no encontrado.';});
+if(m)fetch('episodios.json').then(r=>r.json()).then(eps=>{const e=eps.find(x=>x.data===d);if(!e)return;const u=e.url+((e.versao||1)>1?'?v='+e.versao:'');document.getElementById('audio').innerHTML=`<p style="font:500 .9rem system-ui,sans-serif;color:#6b6058;margin:0 0 .3rem">Escuchar el episodio (${Math.round(e.duracao/60)} min)</p><audio controls preload="none" src="${u}" style="width:100%;margin-bottom:1rem"></audio>`;}).catch(()=>{});
 </script></body></html>
