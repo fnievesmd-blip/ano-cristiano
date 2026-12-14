@@ -2,7 +2,11 @@ name: Episódio diário
 
 on:
   schedule:
-    - cron: '17 8 * * *'   # todo dia ~05:17 em Buenos Aires (08:17 UTC)
+    # O GitHub às vezes atrasa ou pula execuções agendadas; por isso há três horários.
+    # O script é idempotente: se o episódio do dia já saiu, as outras execuções não fazem nada.
+    - cron: '17 6 * * *'    # ~03:17 em Buenos Aires
+    - cron: '47 7 * * *'    # ~04:47
+    - cron: '23 9 * * *'    # ~06:23
   workflow_dispatch:
     inputs:
       data:
