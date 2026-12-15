@@ -7,13 +7,14 @@
     <language>es</language>
     <description>El Año Cristiano del P. Juan Croisset (trad. del P. José Francisco de Isla, ed. París 1864), leído día a día: la vida del santo, la misa, la meditación y los propósitos.</description>
     <itunes:summary>El Año Cristiano del P. Juan Croisset (trad. del P. José Francisco de Isla, ed. París 1864), leído día a día: la vida del santo, la misa, la meditación y los propósitos.</itunes:summary>
-    <itunes:author>Año Cristiano</itunes:author>
+    <itunes:author>Sursum</itunes:author>
+    <itunes:owner><itunes:name>Sursum</itunes:name><itunes:email>sursum.catolico@gmail.com</itunes:email></itunes:owner>
     <itunes:image href="https://fnievesmd-blip.github.io/ano-cristiano/capa.png"/>
     <image><url>https://fnievesmd-blip.github.io/ano-cristiano/capa.png</url><title>Año Cristiano — P. Juan Croisset</title><link>https://fnievesmd-blip.github.io/ano-cristiano/</link></image>
     <itunes:category text="Religion &amp; Spirituality"><itunes:category text="Christianity"/></itunes:category>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
-    <podcast:locked>no</podcast:locked>
+    <podcast:locked>yes</podcast:locked>
     <item>
       <title>14 de diciembre — San Juan de la Cruz</title>
       <description><![CDATA[<p>Año Cristiano del P. Juan Croisset: vida del santo, misa del día, meditación, jaculatorias y propósitos.</p><p>00:00:00 San Juan de la Cruz<br/>00:19:38 Nota<br/>00:19:47 San Nicasio, obispo y mártir<br/>00:27:02 Martirologio romano<br/>00:30:10 Nota<br/>00:30:30 Reflexiones<br/>00:34:20 Meditación — De los pesares que tendrá un condenado<br/>00:34:24 Punto primero<br/>00:36:25 Punto segundo<br/>00:38:59 Jaculatorias<br/>00:39:13 Propósitos<br/></p><p><a href="https://fnievesmd-blip.github.io/ano-cristiano/texto.html?d=2026-12-14">Leer el texto del día</a></p>]]></description>
