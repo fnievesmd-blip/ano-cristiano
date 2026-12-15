@@ -15,7 +15,7 @@ import asyncio, datetime as dt, html, json, os, re, subprocess, sys
 from email.utils import format_datetime
 from zoneinfo import ZoneInfo
 
-REPO = os.environ.get('GITHUB_REPOSITORY', 'fnievesmd-blip/ano-cristiano')
+REPO = os.environ.get('GITHUB_REPOSITORY', 'sursum-catolico/ano-cristiano')
 DONO, NOME = REPO.split('/')
 SITE = f'https://{DONO}.github.io/{NOME}'
 TAG = 'episodios'
