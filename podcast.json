@@ -8,5 +8,11 @@
    "nome": "Biblioteca de Clásicos Católicos",
    "url": "https://sursum-catolico.github.io/biblioteca/"
   }
+ ],
+ "plataformas": [
+  {
+   "nome": "Escuchar en Spotify",
+   "url": "https://open.spotify.com/show/76GK3vTWLSDsJKqjlTMbB5"
+  }
  ]
 }
