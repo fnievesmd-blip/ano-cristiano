@@ -61,36 +61,109 @@ def secoes(texto, abertura):
     return [(t, ps) for t, ps in caps if ps]
 
 
+TAXA = 24000          # amostras por segundo da voz (mono, 16 bits)
+PAUSA_FRASE, PAUSA_PARAGRAFO, PAUSA_TITULO, PAUSA_SECAO = 0.3, 0.5, 0.8, 1.2   # segundos de silêncio a mais
+AVISO = 'Lectura en voz sintética.'   # a Apple exige o aviso no áudio e na descrição
+
+
+def pedacos(paragrafo, limite=3000):
+    """Divide um parágrafo longo em fim de frase: acima de ~4000 bytes a voz cortaria no meio da frase."""
+    saida = ['']
+    for frase in re.split(r'(?<=[.?!;:])\s+', paragrafo):
+        if saida[-1] and len((saida[-1] + ' ' + frase).encode()) > limite:
+            saida.append('')
+        saida[-1] = (saida[-1] + ' ' + frase).strip()
+    return [p for p in saida if p]
+
+
 async def sintetizar(texto):
-    """Devolve (bytes do MP3, [(início s, fim s, frase)])."""
+    """Devolve (bytes do MP3, [(início s, fim s, frase)]). Tenta de novo se o serviço falhar."""
     import edge_tts
-    audio, frases = bytearray(), []
-    async for ev in edge_tts.Communicate(texto, VOZ, rate='-5%', boundary='SentenceBoundary').stream():
-        if ev['type'] == 'audio':
-            audio += ev['data']
-        elif ev['type'] in ('SentenceBoundary', 'WordBoundary'):
-            ini = ev['offset'] / 1e7
-            frases.append((ini, ini + ev['duration'] / 1e7, ev['text']))
-    return bytes(audio), frases
+    for tentativa in range(5):
+        try:
+            audio, frases = bytearray(), []
+            async for ev in edge_tts.Communicate(texto, VOZ, rate='-5%', boundary='SentenceBoundary').stream():
+                if ev['type'] == 'audio':
+                    audio += ev['data']
+                elif ev['type'] in ('SentenceBoundary', 'WordBoundary'):
+                    ini = ev['offset'] / 1e7
+                    frases.append((ini, ini + ev['duration'] / 1e7, ev['text']))
+            if audio:
+                return bytes(audio), frases
+            raise RuntimeError('áudio vazio')
+        except Exception as erro:
+            if tentativa == 4:
+                raise
+            print('  voz falhou, tentando de novo:', repr(erro)[:150])
+            await asyncio.sleep(5 * 2 ** tentativa)
 
 
-def duracao(dados):
-    from mutagen.mp3 import MP3
-    import io
-    return MP3(io.BytesIO(dados)).info.length
+def decodificar(mp3):
+    import numpy as np
+    cru = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-f', 's16le', '-ac', '1', '-ar', str(TAXA), 'pipe:1'],
+                         input=mp3, check=True, capture_output=True).stdout
+    return np.frombuffer(cru, dtype='<i2')
+
+
+def silencio(seg):
+    import numpy as np
+    return np.zeros(int(seg * TAXA), dtype='<i2')
+
+
+def com_pausas(som, frases):
+    """Acrescenta silêncio entre as frases, só onde a gravação já está em silêncio (nunca corta palavra)."""
+    import numpy as np
+    partes, novas, p0, extra = [], [], 0, 0.0
+    passo = TAXA // 100
+    for i, (a, b, f) in enumerate(frases):
+        novas.append((a + extra, b + extra, f))
+        if i + 1 == len(frases):
+            break
+        centro, melhor = int(frases[i + 1][0] * TAXA), None
+        for c in range(max(p0 + passo, centro - 15 * passo), min(len(som) - passo, centro + 15 * passo), passo):
+            nivel = float(np.abs(som[c - passo:c + passo].astype('int32')).mean())
+            if melhor is None or nivel < melhor[0]:
+                melhor = (nivel, c)
+        if melhor and melhor[0] < 60:
+            partes += [som[p0:melhor[1]], silencio(PAUSA_FRASE)]
+            p0, extra = melhor[1], extra + PAUSA_FRASE
+    partes.append(som[p0:])
+    return np.concatenate(partes), novas
+
+
+def gravar_mp3(som, mp3):
+    """Grava o MP3 com o volume ajustado para -16 LUFS (o usual em podcasts), em duas passadas."""
+    entrada = ['ffmpeg', '-hide_banner', '-nostats', '-y', '-f', 's16le', '-ac', '1', '-ar', str(TAXA), '-i', 'pipe:0']
+    alvo = 'loudnorm=I=-16:TP=-1.5:LRA=11'
+    med = subprocess.run(entrada + ['-af', alvo + ':print_format=json', '-f', 'null', '-'],
+                         input=som.tobytes(), check=True, capture_output=True).stderr.decode()
+    m = json.loads(med[med.rindex('{'):med.rindex('}') + 1])
+    alvo += (f':measured_I={m["input_i"]}:measured_TP={m["input_tp"]}:measured_LRA={m["input_lra"]}'
+             f':measured_thresh={m["input_thresh"]}:offset={m["target_offset"]}:linear=true')
+    subprocess.run(entrada + ['-af', alvo, '-ar', str(TAXA), '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '64k', mp3],
+                   input=som.tobytes(), check=True, capture_output=True)
 
 
 def gerar_audio(data, texto, mp3):
-    abertura = f'Año Cristiano, del padre Juan Croisset. {data.day} de {MESES[data.month - 1]}.'
-    caps = secoes(texto, abertura)
-    tudo, capitulos, cues, t0 = bytearray(), [], [], 0.0
-    for titulo, ps in caps:
-        dados, frases = asyncio.run(sintetizar('\n\n'.join(ps)))
-        capitulos.append({'startTime': round(t0, 2), 'title': titulo})
-        cues += [(t0 + a, t0 + b, f) for a, b, f in frases]
-        tudo += dados
-        t0 += duracao(dados)
-    open(mp3, 'wb').write(tudo)
+    import numpy as np
+    abertura = f'Año Cristiano, del padre Juan Croisset. {data.day} de {MESES[data.month - 1]}. {AVISO}'
+    titulos = {p[2:].strip() for p in texto.split('\n\n') if p.startswith('# ')} | {abertura}
+    partes, capitulos, cues, n = [], [], [], 0      # n = amostras já montadas
+    for k, (titulo, ps) in enumerate(secoes(texto, abertura)):
+        if k:
+            partes.append(silencio(PAUSA_SECAO)); n += len(partes[-1])
+        capitulos.append({'startTime': round(n / TAXA, 2), 'title': titulo})
+        for p in ps:
+            for pedaco in pedacos(p):
+                dados, frases = asyncio.run(sintetizar(pedaco))
+                som, frases = com_pausas(decodificar(dados), frases)
+                cues += [(n / TAXA + a, n / TAXA + b, f) for a, b, f in frases]
+                partes += [som, silencio(PAUSA_FRASE)]
+                n += len(som) + len(partes[-1])
+            partes.append(silencio((PAUSA_TITULO if p in titulos else PAUSA_PARAGRAFO) - PAUSA_FRASE))
+            n += len(partes[-1])
+    t0 = n / TAXA
+    gravar_mp3(np.concatenate(partes), mp3)
 
     # capítulos também dentro do MP3 (ID3 CHAP), para apps que leem só do arquivo
     from mutagen.id3 import ID3, CHAP, CTOC, TIT2, TALB, TPE1, CTOCFlags, ID3NoHeaderError
@@ -187,7 +260,7 @@ def escrever_feed(eps):
         caps = e.get('capitulos', [])
         indice = ''.join(f'{hms(t)} {html.escape(c)}<br/>' for t, c in caps)
         desc = ('<p>Año Cristiano del P. Juan Croisset: vida del santo, misa del día, meditación, '
-                f'jaculatorias y propósitos.</p><p>{indice}</p><p><a href="{SITE}/{pagina_dia(e)}">'
+                f'jaculatorias y propósitos. {AVISO}</p><p>{indice}</p><p><a href="{SITE}/{pagina_dia(e)}">'
                 'Leer el texto del día</a></p>')
         extra = ''
         if os.path.exists(os.path.join(RAIZ, 'transcricoes', f'{e["data"]}.vtt')):
@@ -266,7 +339,7 @@ h1{{font-weight:normal;margin:.2rem 0}}{CSS_TOPO}li{{margin:1.4rem 0;list-style:
 .cab{{display:flex;gap:1rem;align-items:center}}.cab img{{border-radius:6px}}.dur{{color:#6b6058;font-size:.9rem}}
 summary{{cursor:pointer;font-size:1.15rem;color:#7a1e1e;padding:.4rem 0;border-bottom:1px solid #e4dccf}}details ul{{margin:0}}.subs{{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.5rem}}.btn{{font:500 .9rem system-ui,sans-serif;padding:.45rem .8rem;border:1px solid #7a1e1e;border-radius:999px;background:#fff;color:#7a1e1e;text-decoration:none;cursor:pointer}}</style></head>
 <body>{topo()}<div class="cab"><img src="capa.png" alt="Portada del podcast Año Cristiano" width="110" height="110"><div><h1>Año Cristiano</h1><p style="margin:0">P. Juan Croisset — un episodio por día.</p></div></div>
-<p>{desc} Lectura en voz sintética; cada episodio sale temprano por la mañana.</p>
+<p>{desc} Cada episodio sale temprano por la mañana.</p>
 <div class="subs">{botoes}</div>{linhas}{rodape()}</body></html>
 '''
     open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf-8').write(pagina)

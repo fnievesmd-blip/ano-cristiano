@@ -40,6 +40,7 @@ lido dia a dia como podcast. Responda ao Fernando em português.
    linha em branco. Linha 1 = "DIA ...", linha 2 = nome do santo (vira o título do episódio).
 6. `python scripts/preparar_fala.py fiel/MM-DD.txt textos/MM-DD.txt -v` (precisa `pip install wordfreq`).
    Conferir a lista de palavras reacentuadas; se alguma estiver errada, acrescentar em MANTER/FORCAR no script.
+   Conferir também a lista de "mas": é "pero" (fica `mas`) ou "más"? No áudio a diferença se ouve.
    Conferir que `textos/` não tem latim nem `⟦`. Em `textos/`, títulos de seção ficam em linhas próprias
    começando com `# ` (o script já faz isso): eles viram os capítulos do episódio e não são lidos com o `#`.
 7. Em `revisoes.md`, acrescentar uma linha por dia com o que ficou incerto (ou "sem pendências").

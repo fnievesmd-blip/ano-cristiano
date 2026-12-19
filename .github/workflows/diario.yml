@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install edge-tts mutagen
+      - run: pip install edge-tts mutagen numpy && sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - name: Gerar e publicar
         env:
           GH_TOKEN: ${{ github.token }}

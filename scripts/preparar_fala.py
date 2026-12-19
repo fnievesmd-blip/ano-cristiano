@@ -103,7 +103,22 @@ def preparar(texto):
         p = re.sub(r'[A-Za-zÁÉÍÓÚáéíóúÑñü]+', lambda m: acentuar(m[0]), p)
         p = p.replace('«', '"').replace('»', '"').replace('etc.', 'etcétera.')
         out.append(p)
-    return '\n\n'.join(out)
+    return mas_acentuado('\n\n'.join(out))
+
+
+duvidas = []
+
+def mas_acentuado(t):
+    """'mas' de época -> 'más', para a voz acentuar. Depois de ; : . ? ! costuma ser 'pero': fica sem acento
+    e vai para a lista a conferir. Depois de vírgula quase sempre é 'más': acentua, mas também vai para a lista."""
+    def troca(m):
+        antes = t[:m.start()].rstrip(' \n"')
+        sinal = antes[-1:] if antes[-1:] in tuple(',;:.?!') else ''
+        if sinal:
+            duvidas.append(f'{"más " if sinal == "," else "mas "} <- ...{t[max(0, m.start() - 45):m.end() + 35]!r}')
+        return m[0] if sinal and sinal != ',' else m[0][0] + 'ás'
+    return re.sub(r'\b[Mm]as\b', troca, t)
+
 
 if __name__ == '__main__':
     src, dst = sys.argv[1], sys.argv[2]
@@ -112,3 +127,5 @@ if __name__ == '__main__':
     print(f'{len(t.split())} palavras; {len(mudancas)} palavras reacentuadas')
     if '-v' in sys.argv:
         for a, b in sorted(mudancas.items()): print(f'  {a} -> {b}')
+        print('Conferir: "mas" = pero (sem acento) ou "más"?')
+        for x in duvidas: print('  ' + x)
