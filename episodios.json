@@ -1,293 +1,5 @@
 [
  {
-  "data": "2026-12-14",
-  "titulo": "14 de diciembre — San Juan de la Cruz",
-  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-14.mp3",
-  "bytes": 14686499,
-  "duracao": 2444,
-  "capitulos": [
-   [
-    0.0,
-    "San Juan de la Cruz"
-   ],
-   [
-    1178.47,
-    "Nota"
-   ],
-   [
-    1187.9,
-    "San Nicasio, obispo y mártir"
-   ],
-   [
-    1622.5,
-    "Martirologio romano"
-   ],
-   [
-    1810.06,
-    "Nota"
-   ],
-   [
-    1830.34,
-    "Reflexiones"
-   ],
-   [
-    2060.21,
-    "Meditación — De los pesares que tendrá un condenado"
-   ],
-   [
-    2064.94,
-    "Punto primero"
-   ],
-   [
-    2185.56,
-    "Punto segundo"
-   ],
-   [
-    2339.98,
-    "Jaculatorias"
-   ],
-   [
-    2353.9,
-    "Propósitos"
-   ]
-  ],
-  "versao": 1
- },
- {
-  "data": "2026-12-15",
-  "titulo": "15 de diciembre — La Octava de la inmaculada Concepción de la santísima Virgen",
-  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-15.mp3",
-  "bytes": 15568113,
-  "duracao": 2591,
-  "capitulos": [
-   [
-    0.0,
-    "La Octava de la inmaculada Concepción de la santísima Virgen"
-   ],
-   [
-    841.2,
-    "San Eusebio, obispo"
-   ],
-   [
-    1776.19,
-    "Martirologio romano"
-   ],
-   [
-    1982.76,
-    "Nota"
-   ],
-   [
-    2010.29,
-    "Reflexiones"
-   ],
-   [
-    2211.07,
-    "Meditación — De la inmaculada Concepción de la santísima Virgen"
-   ],
-   [
-    2216.64,
-    "Punto primero"
-   ],
-   [
-    2357.42,
-    "Punto segundo"
-   ],
-   [
-    2511.14,
-    "Jaculatorias"
-   ],
-   [
-    2525.35,
-    "Propósitos"
-   ]
-  ],
-  "versao": 1
- },
- {
-  "data": "2026-12-16",
-  "titulo": "16 de diciembre — San Adon, arzobispo de Viena",
-  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-16.mp3",
-  "bytes": 9347115,
-  "duracao": 1555,
-  "capitulos": [
-   [
-    0.0,
-    "San Adon, arzobispo de Viena"
-   ],
-   [
-    786.86,
-    "Martirologio romano"
-   ],
-   [
-    931.25,
-    "Nota"
-   ],
-   [
-    944.3,
-    "Reflexiones"
-   ],
-   [
-    1139.88,
-    "Meditación — Sobre el amor que debemos tener a Dios"
-   ],
-   [
-    1144.66,
-    "Punto primero"
-   ],
-   [
-    1321.92,
-    "Punto segundo"
-   ],
-   [
-    1466.93,
-    "Jaculatorias"
-   ],
-   [
-    1480.22,
-    "Propósitos"
-   ]
-  ],
-  "versao": 1
- },
- {
-  "data": "2026-12-17",
-  "titulo": "17 de diciembre — San Lázaro, obispo y mártir",
-  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-17.mp3",
-  "bytes": 13143710,
-  "duracao": 2188,
-  "capitulos": [
-   [
-    0.0,
-    "Introducción"
-   ],
-   [
-    1302.34,
-    "Martirologio romano"
-   ],
-   [
-    1512.98,
-    "Nota"
-   ],
-   [
-    1529.45,
-    "Reflexiones"
-   ],
-   [
-    1815.53,
-    "Meditación — De la confianza que debemos tener en Jesucristo"
-   ],
-   [
-    1820.86,
-    "Punto primero"
-   ],
-   [
-    1954.49,
-    "Punto segundo"
-   ],
-   [
-    2078.71,
-    "Jaculatorias"
-   ],
-   [
-    2088.7,
-    "Propósitos"
-   ]
-  ],
-  "versao": 1
- },
- {
-  "data": "2026-12-18",
-  "titulo": "18 de diciembre — La expectación del parto de la santísima Virgen, que también se llama la fiesta de la O",
-  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-18.mp3",
-  "bytes": 8605360,
-  "duracao": 1432,
-  "capitulos": [
-   [
-    0.0,
-    "Día diez y ocho"
-   ],
-   [
-    578.81,
-    "Martirologio romano"
-   ],
-   [
-    760.92,
-    "Nota"
-   ],
-   [
-    793.37,
-    "Reflexiones"
-   ],
-   [
-    1042.13,
-    "Meditación — Sobre la fiesta de la Expectación de la santísima Virgen"
-   ],
-   [
-    1047.84,
-    "Punto primero"
-   ],
-   [
-    1181.04,
-    "Punto segundo"
-   ],
-   [
-    1307.09,
-    "Jaculatorias"
-   ],
-   [
-    1326.55,
-    "Propósitos"
-   ]
-  ],
-  "versao": 1
- },
- {
-  "data": "2026-12-19",
-  "titulo": "19 de diciembre — San Timoteo y santa Maura su mujer, mártires",
-  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-19.mp3",
-  "bytes": 9726714,
-  "duracao": 1619,
-  "capitulos": [
-   [
-    0.0,
-    "San Timoteo y santa Maura su mujer, mártires"
-   ],
-   [
-    790.87,
-    "Martirologio romano"
-   ],
-   [
-    945.1,
-    "Nota"
-   ],
-   [
-    958.73,
-    "Reflexiones"
-   ],
-   [
-    1180.73,
-    "Meditación — Del estado de humillación de Jesucristo en su nacimiento"
-   ],
-   [
-    1186.32,
-    "Punto primero"
-   ],
-   [
-    1333.34,
-    "Punto Segundo"
-   ],
-   [
-    1479.07,
-    "Jaculatorias"
-   ],
-   [
-    1491.89,
-    "Propósitos"
-   ]
-  ],
-  "versao": 1
- },
- {
   "data": "2026-12-13",
   "titulo": "13 de diciembre — Santa Lucía, virgen y mártir",
   "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-13.mp3",
@@ -332,5 +44,293 @@
    ]
   ],
   "versao": 3
+ },
+ {
+  "data": "2026-12-14",
+  "titulo": "14 de diciembre — San Juan de la Cruz",
+  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-14.mp3",
+  "bytes": 20450040,
+  "duracao": 2553,
+  "capitulos": [
+   [
+    0.0,
+    "San Juan de la Cruz"
+   ],
+   [
+    1218.15,
+    "Nota"
+   ],
+   [
+    1230.86,
+    "San Nicasio, obispo y mártir"
+   ],
+   [
+    1676.56,
+    "Martirologio romano"
+   ],
+   [
+    1879.19,
+    "Nota"
+   ],
+   [
+    1902.48,
+    "Reflexiones"
+   ],
+   [
+    2146.38,
+    "Meditación — De los pesares que tendrá un condenado"
+   ],
+   [
+    2154.13,
+    "Punto primero"
+   ],
+   [
+    2280.1,
+    "Punto segundo"
+   ],
+   [
+    2440.71,
+    "Jaculatorias"
+   ],
+   [
+    2457.84,
+    "Propósitos"
+   ]
+  ],
+  "versao": 2
+ },
+ {
+  "data": "2026-12-15",
+  "titulo": "15 de diciembre — La Octava de la inmaculada Concepción de la santísima Virgen",
+  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-15.mp3",
+  "bytes": 21565744,
+  "duracao": 2692,
+  "capitulos": [
+   [
+    0.0,
+    "La Octava de la inmaculada Concepción de la santísima Virgen"
+   ],
+   [
+    871.16,
+    "San Eusebio, obispo"
+   ],
+   [
+    1828.69,
+    "Martirologio romano"
+   ],
+   [
+    2048.79,
+    "Nota"
+   ],
+   [
+    2079.9,
+    "Reflexiones"
+   ],
+   [
+    2290.04,
+    "Meditación — De la inmaculada Concepción de la santísima Virgen"
+   ],
+   [
+    2298.62,
+    "Punto primero"
+   ],
+   [
+    2445.33,
+    "Punto segundo"
+   ],
+   [
+    2605.59,
+    "Jaculatorias"
+   ],
+   [
+    2623.04,
+    "Propósitos"
+   ]
+  ],
+  "versao": 2
+ },
+ {
+  "data": "2026-12-16",
+  "titulo": "16 de diciembre — San Adon, arzobispo de Viena",
+  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-16.mp3",
+  "bytes": 13130454,
+  "duracao": 1639,
+  "capitulos": [
+   [
+    0.0,
+    "San Adon, arzobispo de Viena"
+   ],
+   [
+    814.96,
+    "Martirologio romano"
+   ],
+   [
+    975.06,
+    "Nota"
+   ],
+   [
+    991.12,
+    "Reflexiones"
+   ],
+   [
+    1197.1,
+    "Meditación — Sobre el amor que debemos tener a Dios"
+   ],
+   [
+    1204.9,
+    "Punto primero"
+   ],
+   [
+    1390.5,
+    "Punto segundo"
+   ],
+   [
+    1543.23,
+    "Jaculatorias"
+   ],
+   [
+    1559.76,
+    "Propósitos"
+   ]
+  ],
+  "versao": 2
+ },
+ {
+  "data": "2026-12-17",
+  "titulo": "17 de diciembre — San Lázaro, obispo y mártir",
+  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-17.mp3",
+  "bytes": 18316741,
+  "duracao": 2286,
+  "capitulos": [
+   [
+    0.0,
+    "Introducción"
+   ],
+   [
+    1344.25,
+    "Martirologio romano"
+   ],
+   [
+    1570.91,
+    "Nota"
+   ],
+   [
+    1590.68,
+    "Reflexiones"
+   ],
+   [
+    1888.25,
+    "Meditación — De la confianza que debemos tener en Jesucristo"
+   ],
+   [
+    1896.6,
+    "Punto primero"
+   ],
+   [
+    2037.35,
+    "Punto segundo"
+   ],
+   [
+    2167.79,
+    "Jaculatorias"
+   ],
+   [
+    2181.01,
+    "Propósitos"
+   ]
+  ],
+  "versao": 2
+ },
+ {
+  "data": "2026-12-18",
+  "titulo": "18 de diciembre — La expectación del parto de la santísima Virgen, que también se llama la fiesta de la O",
+  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-18.mp3",
+  "bytes": 12090513,
+  "duracao": 1509,
+  "capitulos": [
+   [
+    0.0,
+    "Día diez y ocho"
+   ],
+   [
+    601.46,
+    "Martirologio romano"
+   ],
+   [
+    800.18,
+    "Nota"
+   ],
+   [
+    836.23,
+    "Reflexiones"
+   ],
+   [
+    1096.0,
+    "Meditación — Sobre la fiesta de la Expectación de la santísima Virgen"
+   ],
+   [
+    1104.73,
+    "Punto primero"
+   ],
+   [
+    1244.45,
+    "Punto segundo"
+   ],
+   [
+    1376.72,
+    "Jaculatorias"
+   ],
+   [
+    1399.42,
+    "Propósitos"
+   ]
+  ],
+  "versao": 2
+ },
+ {
+  "data": "2026-12-19",
+  "titulo": "19 de diciembre — San Timoteo y santa Maura su mujer, mártires",
+  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-19.mp3",
+  "bytes": 13659050,
+  "duracao": 1705,
+  "capitulos": [
+   [
+    0.0,
+    "San Timoteo y santa Maura su mujer, mártires"
+   ],
+   [
+    821.47,
+    "Martirologio romano"
+   ],
+   [
+    991.13,
+    "Nota"
+   ],
+   [
+    1007.74,
+    "Reflexiones"
+   ],
+   [
+    1239.26,
+    "Meditación — Del estado de humillación de Jesucristo en su nacimiento"
+   ],
+   [
+    1247.86,
+    "Punto primero"
+   ],
+   [
+    1402.63,
+    "Punto Segundo"
+   ],
+   [
+    1556.1,
+    "Jaculatorias"
+   ],
+   [
+    1572.13,
+    "Propósitos"
+   ]
+  ],
+  "versao": 2
  }
 ]
