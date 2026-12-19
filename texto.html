@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Año Cristiano — texto del día</title>
 <meta name="description" content="Texto del día del Año Cristiano del P. Juan Croisset: vida del santo, misa, meditación y propósitos.">
 <meta property="og:type" content="article"><meta property="og:locale" content="es_AR">
@@ -16,6 +17,8 @@ footer.rede{border-top:1px solid #e4dccf;margin-top:2.5rem;padding-top:1rem;font
 <footer class="rede">Más libros católicos antiguos, gratis para leer en el celular y en el Kindle: <a href="https://sursum-catolico.github.io/biblioteca/">Biblioteca de Clásicos Católicos</a>.</footer>
 <script>
 const d=new URLSearchParams(location.search).get('d')||'';const m=d.match(/^\d{4}-(\d{2})-(\d{2})$/);
+// endereço antigo: cada dia agora tem página própria em dia/
+if(m)fetch('dias.json').then(r=>r.json()).then(x=>{const s=x[`${m[1]}-${m[2]}`];if(s)location.replace(`dia/${s}/`);}).catch(()=>{});
 const el=document.getElementById('t');
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 if(!m){el.textContent='Día no indicado.';}else fetch(`fiel/${m[1]}-${m[2]}.txt`).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{

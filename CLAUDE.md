@@ -11,6 +11,9 @@ lido dia a dia como podcast. Responda ao Fernando em português.
 - O GitHub Actions (`.github/workflows/diario.yml`) roda todo dia ~05:17 de Buenos Aires: pega
   `textos/` do dia, gera o MP3 com a voz es-AR-TomasNeural, sobe no release `episodios` e refaz
   `feed.xml` e `index.html`. Nada disso precisa de ação do Claude.
+- `dia/MM-DD-santo/` (uma página por dia, para os buscadores), `dias.json` (endereços fixos) e `sitemap.xml`
+  são gerados por `scripts/paginas.py` junto com o feed. Não editar à mão; para refazer na hora:
+  `python scripts/publicar.py --so-feed`.
 - O trabalho do Claude é só **preparar os textos** dos dias seguintes.
 
 ## Preparar os textos de um dia (repetir para cada dia pedido)

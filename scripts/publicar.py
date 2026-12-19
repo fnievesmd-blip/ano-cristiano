@@ -5,7 +5,7 @@ Roda sozinho todo dia pelo GitHub Actions (.github/workflows/diario.yml).
 Uso manual:  python scripts/publicar.py                    -> hoje (horário de Buenos Aires)
              python scripts/publicar.py 2026-12-13         -> um dia específico
              python scripts/publicar.py 2026-12-13 --refazer -> gera de novo um dia já publicado
-             python scripts/publicar.py --so-feed          -> só refaz feed.xml e index.html
+             python scripts/publicar.py --so-feed          -> só refaz feed.xml, index.html, dia/ e sitemap.xml
 Sem data, publica também, dos últimos 7 dias, os que tinham texto pronto mas ficaram sem episódio.
 
 Em textos/MM-DD.txt, as linhas que começam com '# ' são títulos de seção: viram capítulos
@@ -14,6 +14,8 @@ Em textos/MM-DD.txt, as linhas que começam com '# ' são títulos de seção: v
 import asyncio, datetime as dt, html, json, os, re, subprocess, sys
 from email.utils import format_datetime
 from zoneinfo import ZoneInfo
+
+import paginas
 
 REPO = os.environ.get('GITHUB_REPOSITORY', 'sursum-catolico/ano-cristiano')
 DONO, NOME = REPO.split('/')
@@ -158,9 +160,9 @@ CSS_TOPO = ('header.topo{display:flex;flex-wrap:wrap;justify-content:space-betwe
             'footer.rede{border-top:1px solid #e4dccf;margin-top:2.5rem;padding-top:1rem;font-size:.9rem;color:#6b6058}')
 
 
-def topo():
+def topo(raiz='./'):
     links = ''.join(f'<a href="{html.escape(r["url"])}">{html.escape(r["nome"])}</a>' for r in CONF.get('rede', []))
-    return f'<header class="topo"><a class="marca" href="./">Año Cristiano</a><nav class="rede">{links}</nav></header>'
+    return f'<header class="topo"><a class="marca" href="{raiz}">Año Cristiano</a><nav class="rede">{links}</nav></header>'
 
 
 def rodape():
@@ -172,6 +174,12 @@ def rodape():
 def escrever_feed(eps):
     eps = sorted(eps, key=lambda e: e['data'], reverse=True)
     dono = CONF.get('email', '').strip()
+    dias = paginas.preparar(RAIZ, MESES)
+
+    def pagina_dia(e):
+        d = dias.get(e['data'][5:])
+        return f'dia/{d["slug"]}/' if d else f'texto.html?d={e["data"]}'
+
     itens = []
     for e in eps:
         d = dt.date.fromisoformat(e['data'])
@@ -179,7 +187,7 @@ def escrever_feed(eps):
         caps = e.get('capitulos', [])
         indice = ''.join(f'{hms(t)} {html.escape(c)}<br/>' for t, c in caps)
         desc = ('<p>Año Cristiano del P. Juan Croisset: vida del santo, misa del día, meditación, '
-                f'jaculatorias y propósitos.</p><p>{indice}</p><p><a href="{SITE}/texto.html?d={e["data"]}">'
+                f'jaculatorias y propósitos.</p><p>{indice}</p><p><a href="{SITE}/{pagina_dia(e)}">'
                 'Leer el texto del día</a></p>')
         extra = ''
         if os.path.exists(os.path.join(RAIZ, 'transcricoes', f'{e["data"]}.vtt')):
@@ -226,7 +234,7 @@ def escrever_feed(eps):
     def item(e):
         return (f'<li><b>{html.escape(e["titulo"])}</b> <span class="dur">· {round(e["duracao"] / 60)} min</span>'
                 f'<br><audio controls preload="none" src="{html.escape(audio_url(e))}"></audio>'
-                f'<br><a href="texto.html?d={e["data"]}">Leer el texto</a></li>')
+                f'<br><a href="{pagina_dia(e)}">Leer el texto</a></li>')
 
     # Agrupa por mês (o mais recente aberto, os anteriores recolhidos) para a página não virar uma lista de 365
     meses = {}
@@ -262,6 +270,7 @@ summary{{cursor:pointer;font-size:1.15rem;color:#7a1e1e;padding:.4rem 0;border-b
 <div class="subs">{botoes}</div>{linhas}{rodape()}</body></html>
 '''
     open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf-8').write(pagina)
+    paginas.escrever(RAIZ, SITE, dias, eps, audio_url, topo('../../'), rodape(), CSS_TOPO, CONF.get('plataformas', []))
 
 
 if __name__ == '__main__':
