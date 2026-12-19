@@ -1,51 +1,5 @@
 [
  {
-  "data": "2026-12-13",
-  "titulo": "13 de diciembre — Santa Lucía, virgen y mártir",
-  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-13.mp3",
-  "bytes": 9839063,
-  "duracao": 1637,
-  "capitulos": [
-   [
-    0.0,
-    "Santa Lucía, virgen y mártir"
-   ],
-   [
-    803.09,
-    "Martirologio romano"
-   ],
-   [
-    975.65,
-    "Nota"
-   ],
-   [
-    999.55,
-    "Reflexiones"
-   ],
-   [
-    1216.82,
-    "Meditación — Cuánto aborrece Dios el pecado"
-   ],
-   [
-    1221.22,
-    "Punto primero"
-   ],
-   [
-    1368.91,
-    "Punto segundo"
-   ],
-   [
-    1527.48,
-    "Jaculatorias"
-   ],
-   [
-    1539.96,
-    "Propósitos"
-   ]
-  ],
-  "versao": 2
- },
- {
   "data": "2026-12-14",
   "titulo": "14 de diciembre — San Juan de la Cruz",
   "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-14.mp3",
@@ -332,5 +286,51 @@
    ]
   ],
   "versao": 1
+ },
+ {
+  "data": "2026-12-13",
+  "titulo": "13 de diciembre — Santa Lucía, virgen y mártir",
+  "url": "https://github.com/sursum-catolico/ano-cristiano/releases/download/episodios/2026-12-13.mp3",
+  "bytes": 13793885,
+  "duracao": 1722,
+  "capitulos": [
+   [
+    0.0,
+    "Santa Lucía, virgen y mártir"
+   ],
+   [
+    831.7,
+    "Martirologio romano"
+   ],
+   [
+    1019.73,
+    "Nota"
+   ],
+   [
+    1046.64,
+    "Reflexiones"
+   ],
+   [
+    1274.67,
+    "Meditación — Cuánto aborrece Dios el pecado"
+   ],
+   [
+    1282.08,
+    "Punto primero"
+   ],
+   [
+    1436.92,
+    "Punto segundo"
+   ],
+   [
+    1603.5,
+    "Jaculatorias"
+   ],
+   [
+    1619.2,
+    "Propósitos"
+   ]
+  ],
+  "versao": 3
  }
 ]
